@@ -148,7 +148,7 @@
 
 .pasteWorkspace {
   min-height: 640px;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .pasteTarget {
@@ -216,6 +216,20 @@
   top: 76px;
   z-index: 2;
 }
+
+.previewBody {
+  padding-bottom: 48px;
+  padding-top: 28px;
+}
+
+.previewBody :global(.reading-document) {
+  padding-top: 0;
+}
+
+.previewBody :global(.reading-document > *:first-child) {
+  margin-top: 0;
+}
+
 
 @media (max-width: 1120px) {
   .articleGrid {
