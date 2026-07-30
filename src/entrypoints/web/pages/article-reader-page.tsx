@@ -568,25 +568,37 @@ export function ArticleReaderPage() {
                         </p>
                       ) : null}
                       <div className={styles.highlightCardActions}>
-                        <label>
-                          <span>分类</span>
-                          <select
+                        <div className={styles.kindSelectorWrapper}>
+                          <span className={styles.kindSelectorLabel}>分类</span>
+                          <div
                             aria-label={`修改“${highlight.selectedText}”的分类`}
-                            onChange={(event) => {
-                              void handleSidebarUpdateKind(
-                                highlight.id,
-                                event.target.value as HighlightKind,
-                              );
-                            }}
-                            value={highlight.kind}
+                            className={styles.kindSelector}
+                            role="group"
                           >
                             {HIGHLIGHT_KIND_ORDER.map((kind) => (
-                              <option key={kind} value={kind}>
+                              <button
+                                aria-pressed={highlight.kind === kind}
+                                className={
+                                  highlight.kind === kind
+                                    ? `${styles.kindOption} ${styles[`kindOptionActive_${kind}`]}`
+                                    : styles.kindOption
+                                }
+                                key={kind}
+                                onClick={() => {
+                                  if (highlight.kind !== kind) {
+                                    void handleSidebarUpdateKind(
+                                      highlight.id,
+                                      kind,
+                                    );
+                                  }
+                                }}
+                                type="button"
+                              >
                                 {HIGHLIGHT_KIND_LABELS[kind]}
-                              </option>
+                              </button>
                             ))}
-                          </select>
-                        </label>
+                          </div>
+                        </div>
                         <button
                           onClick={() => {
                             void handleSidebarDelete(highlight.id);

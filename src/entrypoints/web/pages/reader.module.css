@@ -273,21 +273,56 @@
   z-index: 2;
 }
 
-.highlightCardActions label {
+.kindSelectorWrapper {
   align-items: center;
   color: var(--muted);
   display: flex;
   font-size: 11px;
-  gap: 6px;
+  gap: 8px;
 }
 
-.highlightCardActions select {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 7px;
+.kindSelector {
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 6px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+}
+
+.kindOption {
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 4px 10px;
+  transition: all 150ms ease;
+}
+
+.kindOption:hover {
   color: var(--ink);
-  font: inherit;
-  padding: 5px 22px 5px 7px;
+}
+
+.kindOptionActive_word {
+  background: var(--word);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.kindOptionActive_sentence {
+  background: var(--sentence);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.kindOptionActive_other {
+  background: var(--other);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  color: var(--ink);
+  font-weight: 750;
 }
 
 .highlightCardActions button {

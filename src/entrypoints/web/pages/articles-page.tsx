@@ -48,9 +48,7 @@ export function ArticlesPage() {
     <section>
       <header className="page-heading">
         <div>
-          <p className="eyebrow">个人阅读库</p>
           <h1>文章库</h1>
-          <p>把值得精读的文章留在本机，让每一次划线自动成为可回看的材料。</p>
         </div>
         <Link className="button button--primary" to="/articles/new">
           新建文章

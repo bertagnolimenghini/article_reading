@@ -104,9 +104,7 @@ export function HighlightsPage() {
     <section>
       <header className="page-heading">
         <div>
-          <p className="eyebrow">高亮归集</p>
           <h1>高亮总览</h1>
-          <p>按文章和类型回看所有划线，随时返回原文上下文。</p>
         </div>
         <Link className="button button--secondary" to="/articles">
           返回文章库

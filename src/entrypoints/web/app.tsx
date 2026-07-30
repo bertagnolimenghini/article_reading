@@ -15,7 +15,6 @@ function Shell() {
           <span className={styles.brandMark}>AR</span>
           <span>
             <strong>Article Reading</strong>
-            <small>本地文章精读与高亮整理</small>
           </span>
         </NavLink>
         <nav aria-label="主导航" className={styles.navigation}>
