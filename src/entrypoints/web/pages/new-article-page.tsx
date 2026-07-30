@@ -51,6 +51,10 @@ export function NewArticlePage() {
       if (!normalizeArticleTitle(title)) {
         setTitle(suggestArticleTitle(next.plainText));
       }
+      
+      // Reset scroll position to top so the user sees the start of the preview
+      // and isn't confused by the sticky header covering text if they were scrolled down.
+      window.scrollTo(0, 0);
     } catch (caught) {
       setImported(null);
       setError(
@@ -217,13 +221,16 @@ export function NewArticlePage() {
                   onClick={() => {
                     setImported(null);
                     setError(null);
+                    window.scrollTo(0, 0);
                   }}
                   type="button"
                 >
                   重新粘贴
                 </button>
               </div>
-              <ArticlePreview content={imported.contentJson} />
+              <div className={styles.previewBody}>
+                <ArticlePreview content={imported.contentJson} />
+              </div>
             </div>
           )}
         </div>
