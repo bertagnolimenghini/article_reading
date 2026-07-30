@@ -153,6 +153,7 @@
   display: grid;
   gap: 8px;
   padding: 13px;
+  position: relative;
   text-align: left;
   width: 100%;
 }
@@ -181,13 +182,25 @@
   display: grid;
   gap: 8px;
   padding: 0;
+  position: static;
   text-align: left;
   width: 100%;
+}
+
+.highlightLocate::before {
+  content: "";
+  inset: 0;
+  position: absolute;
+  z-index: 1;
 }
 
 .highlightLocate:disabled {
   cursor: not-allowed;
   opacity: 0.62;
+}
+
+.highlightLocate:disabled::before {
+  cursor: not-allowed;
 }
 
 .highlightCard strong {
@@ -256,6 +269,8 @@
   gap: 8px;
   justify-content: space-between;
   padding-top: 9px;
+  position: relative;
+  z-index: 2;
 }
 
 .highlightCardActions label {

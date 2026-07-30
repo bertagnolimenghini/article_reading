@@ -236,7 +236,13 @@ export function HighlightedArticle({
     [articleId],
   );
   const menuRef = useRef<HTMLDivElement>(null);
+  const lastScrolledHighlightIdRef = useRef<string | null>(null);
 
+  useEffect(() => {
+    if (!targetHighlightId) {
+      lastScrolledHighlightIdRef.current = null;
+    }
+  }, [targetHighlightId]);
   const highlightsById = useMemo(
     () => new Map(highlights.map((highlight) => [highlight.id, highlight])),
     [highlights],
@@ -260,6 +266,10 @@ export function HighlightedArticle({
     }
 
     if (!highlightsReady) {
+      return;
+    }
+
+    if (lastScrolledHighlightIdRef.current === targetHighlightId) {
       return;
     }
 
@@ -296,6 +306,7 @@ export function HighlightedArticle({
 
       target.scrollIntoView({ behavior: "smooth", block: "center" });
       target.classList.add("reading-highlight--target");
+      lastScrolledHighlightIdRef.current = targetHighlightId;
       emphasisTimeout = window.setTimeout(() => {
         target.classList.remove("reading-highlight--target");
       }, 1600);
