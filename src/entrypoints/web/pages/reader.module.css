@@ -1,0 +1,343 @@
+.readerHeader {
+  align-items: flex-end;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.readerHeader h1 {
+  font-family: var(--font-reading);
+  font-size: clamp(34px, 4vw, 56px);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  margin: 16px 0 14px;
+  max-width: 980px;
+}
+
+.backLink {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.articleMeta {
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 8px 18px;
+}
+
+.articleMeta a {
+  color: #2e668b;
+}
+
+.headerActions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.readerNotice {
+  align-items: center;
+  background: #fff7de;
+  border: 1px solid #e5c66c;
+  border-radius: 10px;
+  color: #685112;
+  display: flex;
+  font-size: 13px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+}
+
+.readerNotice button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.readerLayout {
+  align-items: start;
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.articleSurface {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgb(45 39 28 / 6%);
+  min-height: 720px;
+  padding: 56px 6vw 24px;
+}
+
+.highlightSidebar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  max-height: calc(100vh - 114px);
+  overflow: auto;
+  padding: 20px;
+  position: sticky;
+  top: 96px;
+}
+
+.highlightSidebar > header {
+  align-items: flex-start;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 14px;
+}
+
+.highlightSidebar h2 {
+  font-family: var(--font-reading);
+  font-size: 24px;
+  margin: 0;
+}
+
+.highlightSidebar header a {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.sidebarHelp {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 14px 0 18px;
+}
+
+.emptyHighlights {
+  align-items: center;
+  background: var(--paper);
+  border-radius: 11px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+.emptyHighlights strong {
+  color: var(--ink);
+  font-family: var(--font-reading);
+}
+
+.emptyHighlights span {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.highlightList {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.highlightCard {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--ink);
+  display: grid;
+  gap: 8px;
+  padding: 13px;
+  text-align: left;
+  width: 100%;
+}
+
+.highlightCard:hover {
+  background: var(--paper);
+  border-color: #bbb2a3;
+}
+
+.highlightCardInvalid {
+  background: #faf7f1;
+  border-style: dashed;
+}
+
+.highlightCardTopline {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.highlightLocate {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.highlightLocate:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.highlightCard strong {
+  font-family: var(--font-reading);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.highlightCard small {
+  color: var(--muted);
+  display: -webkit-box;
+  font-size: 11px;
+  line-height: 1.55;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.highlightCard mark {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.kindBadge {
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 800;
+  justify-self: start;
+  padding: 4px 7px;
+}
+
+.kind_word {
+  background: var(--word);
+}
+
+.kind_sentence {
+  background: var(--sentence);
+}
+
+.kind_other {
+  background: var(--other);
+}
+
+.invalidBadge {
+  background: #efe4df;
+  border-radius: 999px;
+  color: #853d37;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 7px;
+}
+
+.invalidReason {
+  color: #853d37;
+  font-size: 11px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.highlightCardActions {
+  align-items: end;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding-top: 9px;
+}
+
+.highlightCardActions label {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  font-size: 11px;
+  gap: 6px;
+}
+
+.highlightCardActions select {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  font: inherit;
+  padding: 5px 22px 5px 7px;
+}
+
+.highlightCardActions button {
+  background: transparent;
+  border: 0;
+  color: #8e3c36;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 750;
+  padding: 6px;
+}
+
+.dialogBackdrop {
+  align-items: center;
+  background: rgb(20 26 24 / 52%);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 32px;
+  position: fixed;
+  z-index: 120;
+}
+
+.dialog {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 26px 80px rgb(15 20 18 / 30%);
+  max-width: 520px;
+  padding: 28px;
+  width: 100%;
+}
+
+.dialog h2 {
+  font-family: var(--font-reading);
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.dialog header > p:last-child {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.metadataForm {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.dialogActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+@media (max-width: 1120px) {
+  .readerLayout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .articleSurface {
+    padding-left: 4vw;
+    padding-right: 4vw;
+  }
+}

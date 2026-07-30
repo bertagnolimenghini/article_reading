@@ -1,0 +1,48 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build and test outputs
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+.next/
+.vite/
+
+# Local databases and user data
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+data/raw/
+data/processed/
+
+# Generated outputs
+outputs/*
+!outputs/.gitkeep
+
+# Logs and caches
+*.log
+.cache/
+.turbo/
+.eslintcache
+
+# Editors and operating systems
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+~$*

@@ -1,0 +1,150 @@
+.successMessage {
+  background: #edf8ef;
+  border: 1px solid #aad2b2;
+  border-radius: 12px;
+  color: #276638;
+  margin-bottom: 22px;
+  padding: 14px 16px;
+}
+
+.dataGrid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dataCard {
+  align-items: start;
+  display: grid;
+  gap: 22px;
+  grid-template-columns: 48px minmax(0, 1fr);
+  padding: 26px;
+}
+
+.dataCard > :global(.button),
+.fileButton {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.step {
+  align-items: center;
+  background: var(--ink);
+  border-radius: 12px;
+  color: var(--paper);
+  display: inline-flex;
+  font-family: var(--font-reading);
+  font-size: 16px;
+  height: 42px;
+  justify-content: center;
+  width: 42px;
+}
+
+.dataCard h2,
+.preview h2 {
+  font-family: var(--font-reading);
+  font-size: 27px;
+  margin-bottom: 9px;
+}
+
+.dataCard p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.fileButton input {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.fileButton:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 24%, transparent);
+}
+
+.preview {
+  align-items: center;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(190px, 1fr) auto minmax(230px, 0.9fr) auto;
+  margin-top: 24px;
+  padding: 24px;
+}
+
+.preview h2 {
+  margin-bottom: 5px;
+}
+
+.preview > div:first-child > p:last-child {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+.preview dl {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+}
+
+.preview dl div {
+  display: grid;
+  gap: 4px;
+}
+
+.preview dt {
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.preview dd {
+  font-family: var(--font-reading);
+  font-size: 17px;
+  margin: 0;
+}
+
+.restoreWarning {
+  background: #fff6dd;
+  border-radius: 10px;
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+}
+
+.restoreWarning strong {
+  color: #725419;
+  font-size: 12px;
+}
+
+.restoreWarning span {
+  color: #826c3a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.localNote {
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+  margin-top: 30px;
+  max-width: 920px;
+  padding: 4px 0 4px 18px;
+}
+
+.localNote strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.localNote p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 5px 0 0;
+}
