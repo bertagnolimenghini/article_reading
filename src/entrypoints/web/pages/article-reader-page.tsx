@@ -394,7 +394,7 @@ export function ArticleReaderPage() {
     window.requestAnimationFrame(() => setTargetHighlightId(highlightId));
   }
 
-  if (articleState.loading) {
+  if (articleState.loading && !articleState.data) {
     return <p className="status-message">正在读取文章…</p>;
   }
 
