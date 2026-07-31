@@ -23,6 +23,7 @@ export interface ReadingStore {
   getHighlight(id: string): Promise<Highlight | undefined>;
   createHighlight(input: NewHighlightInput): Promise<Highlight>;
   updateHighlightKind(id: string, kind: HighlightKind): Promise<Highlight>;
+  updateHighlightNote(id: string, note: string): Promise<Highlight>;
   deleteHighlight(id: string): Promise<void>;
 
   listSettings(): Promise<AppSetting[]>;

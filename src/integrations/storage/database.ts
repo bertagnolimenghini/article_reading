@@ -21,5 +21,11 @@ export class ReadingDatabase extends Dexie {
       highlights: "&id, articleId, [articleId+from], kind",
       settings: "&key",
     });
+
+    this.version(2).stores({
+      articles: "&id, updatedAt, title",
+      highlights: "&id, articleId, [articleId+from], kind",
+      settings: "&key",
+    });
   }
 }

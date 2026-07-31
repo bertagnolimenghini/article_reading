@@ -56,7 +56,7 @@ function makeHighlight(
 
 function makeBackup(overrides: Partial<BackupFile> = {}): BackupFile {
   return {
-    formatVersion: 1,
+    formatVersion: 2,
     exportedAt: EXPORTED_AT,
     articles: [makeArticle()],
     highlights: [makeHighlight()],
@@ -104,7 +104,7 @@ describe("parseBackupJson", () => {
   it.each([
     ["", "备份文件为空"],
     ["{", "不是有效的 JSON"],
-    [JSON.stringify({ ...makeBackup(), formatVersion: 2 }), "只支持版本"],
+    [JSON.stringify({ ...makeBackup(), formatVersion: 3 }), "只支持版本"],
     [
       JSON.stringify({ ...makeBackup(), unexpected: true }),
       "存在不支持的字段",

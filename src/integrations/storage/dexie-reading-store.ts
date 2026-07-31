@@ -344,6 +344,41 @@ export class DexieReadingStore implements ReadingStore {
     );
   }
 
+  async updateHighlightNote(
+    id: string,
+    note: string,
+  ): Promise<Highlight> {
+    const validatedNote = note.trim();
+
+    return this.database.transaction(
+      "rw",
+      this.database.highlights,
+      async () => {
+        const highlight = await this.database.highlights.get(id);
+        if (!highlight) {
+          throw new StoredEntityNotFoundError("highlight", id);
+        }
+
+        const updatedData: Record<string, unknown> = {
+          ...highlight,
+          updatedAt: getMonotonicTimestamp(
+            highlight.updatedAt,
+            this.now(),
+          ),
+        };
+        if (validatedNote) {
+          updatedData.note = validatedNote;
+        } else {
+          delete updatedData.note;
+        }
+        
+        const updated = validateHighlightValue(updatedData);
+        await this.database.highlights.put(updated);
+        return updated;
+      },
+    );
+  }
+
   async deleteHighlight(id: string): Promise<void> {
     await this.database.transaction(
       "rw",

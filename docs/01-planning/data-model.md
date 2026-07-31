@@ -3,8 +3,8 @@
 - 状态：已确认
 - 版本：1.0
 - 更新日期：2026-07-30
-- IndexedDB 数据库版本：1
-- 备份格式版本：1
+- IndexedDB 数据库版本：2
+- 备份格式版本：2
 
 ## 1. 设计原则
 
@@ -66,6 +66,7 @@ interface Highlight {
   selectedText: string;
   prefixText: string;
   suffixText: string;
+  note?: string;
   articleContentVersion: number;
   status: HighlightStatus;
   invalidReason?: "version-mismatch" | "position-out-of-range" | "text-mismatch";
@@ -104,7 +105,7 @@ MVP 只保存实际需要的本地偏好，不保存密钥、文章内容副本�
 
 ```ts
 interface BackupFile {
-  formatVersion: 1;
+  formatVersion: 2;
   exportedAt: string;
   articles: Article[];
   highlights: Highlight[];
@@ -126,7 +127,7 @@ interface BackupFile {
 
 ## 7. 数据库表与索引
 
-Dexie 数据库版本 1：
+Dexie 数据库版本 2（v1到v2需编写迁移脚本平滑升级 Highlight 表）：
 
 ```text
 articles:   &id, title, language, createdAt, updatedAt

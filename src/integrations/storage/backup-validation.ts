@@ -126,8 +126,9 @@ function requireExactKeys(
   value: UnknownRecord,
   keys: readonly string[],
   path: string,
+  optionalKeys: readonly string[] = [],
 ): void {
-  const expected = new Set(keys);
+  const expected = new Set([...keys, ...optionalKeys]);
 
   for (const key of Object.keys(value)) {
     if (!expected.has(key)) {
@@ -513,12 +514,14 @@ export function validateArticleValue(
   };
 }
 
+const HIGHLIGHT_OPTIONAL_KEYS = ["note"] as const;
+
 export function validateHighlightValue(
   value: unknown,
   path = "$.highlight",
 ): Highlight {
   const highlight = requireRecord(value, path);
-  requireExactKeys(highlight, HIGHLIGHT_KEYS, path);
+  requireExactKeys(highlight, HIGHLIGHT_KEYS, path, HIGHLIGHT_OPTIONAL_KEYS);
 
   const id = requireNormalizedIdentifier(highlight.id, `${path}.id`);
   const articleId = requireNormalizedIdentifier(
@@ -563,6 +566,10 @@ export function validateHighlightValue(
   );
   requireTimestampOrder(createdAt, updatedAt, `${path}.updatedAt`);
 
+  const note = Object.hasOwn(highlight, "note")
+    ? requireString(highlight.note, `${path}.note`)
+    : undefined;
+
   return {
     id,
     articleId,
@@ -572,6 +579,7 @@ export function validateHighlightValue(
     selectedText,
     prefixText,
     suffixText,
+    ...(note !== undefined ? { note } : {}),
     articleContentVersion,
     createdAt,
     updatedAt,
@@ -680,10 +688,10 @@ export function validateBackupValue(value: unknown): BackupFile {
     "$.formatVersion",
     1,
   );
-  if (formatVersion !== BACKUP_FORMAT_VERSION) {
+  if (formatVersion !== 1 && formatVersion !== BACKUP_FORMAT_VERSION) {
     fail(
       "$.formatVersion",
-      `只支持版本 ${BACKUP_FORMAT_VERSION}`,
+      `只支持版本 1 或 ${BACKUP_FORMAT_VERSION}`,
     );
   }
 
@@ -715,7 +723,7 @@ export function validateBackupValue(value: unknown): BackupFile {
   validateBackupRelations(articles, highlights);
 
   return {
-    formatVersion,
+    formatVersion: BACKUP_FORMAT_VERSION,
     exportedAt,
     articles,
     highlights,

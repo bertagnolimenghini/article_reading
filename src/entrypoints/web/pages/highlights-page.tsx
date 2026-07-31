@@ -11,6 +11,8 @@ import type { HighlightKind } from "../../../shared/domain";
 import { formatLocalDate } from "../../../shared/format";
 import { createArticleExtensions } from "../../../shared/tiptap";
 import { useAllHighlights, useArticles } from "../data-hooks";
+import { useStore } from "../store-context";
+import { HighlightNoteEditor } from "../components/highlight-note-editor";
 import styles from "./highlights.module.css";
 
 type HighlightFilter = "all" | HighlightKind;
@@ -21,6 +23,19 @@ export function HighlightsPage() {
   const [filter, setFilter] = useState<HighlightFilter>("all");
   const articles = useArticles();
   const highlights = useAllHighlights();
+  const { store, refresh } = useStore();
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function handleUpdateNote(highlightId: string, note: string) {
+    try {
+      await store.updateHighlightNote(highlightId, note);
+      refresh();
+    } catch (caught) {
+      setMessage(
+        caught instanceof Error ? caught.message : "修改批注失败。",
+      );
+    }
+  }
 
   const groups = useMemo(() => {
     const articleMap = new Map(
@@ -146,6 +161,9 @@ export function HighlightsPage() {
       {error ? (
         <p className="status-message status-message--error">{error}</p>
       ) : null}
+      {message ? (
+        <p className="status-message status-message--error">{message}</p>
+      ) : null}
       {loading ? <p className="status-message">正在整理高亮…</p> : null}
 
       {!loading && groups.length === 0 ? (
@@ -212,24 +230,43 @@ export function HighlightsPage() {
 
                 return (
                   <li key={highlight.id}>
-                    {isValid ? (
-                      <Link
-                        className={styles.highlightRow}
-                        to={`/articles/${article.id}?highlight=${encodeURIComponent(
-                          highlight.id,
-                        )}`}
+                    <div className={`${styles.highlightRow} ${isValid ? "" : styles.invalidRow}`}>
+                      <span className={`${styles.kindBadge} ${styles[`kind_${highlight.kind}`]}`}>
+                        {HIGHLIGHT_KIND_LABELS[highlight.kind]}
+                      </span>
+                      <div>
+                        <strong>{highlight.selectedText}</strong>
+                        {!isValid ? (
+                          <span className={styles.invalidBadge}>已失效</span>
+                        ) : null}
+                        <p>
+                          {highlight.prefixText}
+                          <mark>{highlight.selectedText}</mark>
+                          {highlight.suffixText}
+                        </p>
+                        {!isValid ? (
+                          <small className={styles.invalidReason}>
+                            {validation && !validation.valid
+                              ? validation.message
+                              : "无法读取文章锚点"}
+                          </small>
+                        ) : null}
+                        
+                        <HighlightNoteEditor 
+                          initialNote={highlight.note}
+                          onSave={(note) => handleUpdateNote(highlight.id, note)}
+                          disabled={!isValid}
+                        />
+                      </div>
+                      
+                      <Link 
+                        className={styles.locateHint}
+                        to={`/articles/${article.id}${isValid ? `?highlight=${encodeURIComponent(highlight.id)}` : ""}`}
+                        aria-label={isValid ? undefined : `打开含失效高亮的文章：${article.title}`}
                       >
-                        {content}
+                        {isValid ? "查看原文 →" : "打开文章 →"}
                       </Link>
-                    ) : (
-                      <Link
-                        aria-label={`打开含失效高亮的文章：${article.title}`}
-                        className={`${styles.highlightRow} ${styles.invalidRow}`}
-                        to={`/articles/${article.id}`}
-                      >
-                        {content}
-                      </Link>
-                    )}
+                    </div>
                   </li>
                 );
               })}

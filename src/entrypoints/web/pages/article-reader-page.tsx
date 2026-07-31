@@ -33,6 +33,7 @@ import {
   HighlightedArticle,
   type CreateHighlightRequest,
 } from "../components/highlighted-article";
+import { HighlightNoteEditor } from "../components/highlight-note-editor";
 import { createArticleExtensions } from "../../../shared/tiptap";
 import { useArticle, useArticleHighlights } from "../data-hooks";
 import { useStore } from "../store-context";
@@ -365,6 +366,20 @@ export function ArticleReaderPage() {
     }
   }
 
+  async function handleSidebarUpdateNote(
+    highlightId: string,
+    note: string,
+  ) {
+    try {
+      await store.updateHighlightNote(highlightId, note);
+      refresh();
+    } catch (caught) {
+      setMessage(
+        caught instanceof Error ? caught.message : "修改批注失败。",
+      );
+    }
+  }
+
   async function handleSidebarDelete(highlightId: string) {
     try {
       await handleDeleteHighlight(highlightId);
@@ -567,6 +582,13 @@ export function ArticleReaderPage() {
                             : "无法读取文章锚点"}
                         </p>
                       ) : null}
+                      
+                      <HighlightNoteEditor 
+                        initialNote={highlight.note}
+                        onSave={(note) => handleSidebarUpdateNote(highlight.id, note)}
+                        disabled={!isValid}
+                      />
+
                       <div className={styles.highlightCardActions}>
                         <div className={styles.kindSelectorWrapper}>
                           <span className={styles.kindSelectorLabel}>分类</span>

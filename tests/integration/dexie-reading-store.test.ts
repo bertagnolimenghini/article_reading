@@ -282,7 +282,7 @@ describe("DexieReadingStore", () => {
 
     const exported = await store.exportData();
     expect(exported).toMatchObject({
-      formatVersion: 1,
+      formatVersion: 2,
       exportedAt: BASE_TIME,
       articles: [{ id: "article-1" }],
       highlights: [{ id: "highlight-1" }],

@@ -1,7 +1,7 @@
 import type { JSONContent } from "@tiptap/core";
 
 export const ARTICLE_SCHEMA_VERSION = 1;
-export const BACKUP_FORMAT_VERSION = 1;
+export const BACKUP_FORMAT_VERSION = 2;
 
 export type ArticleLanguage = "zh" | "en" | "mixed" | "unknown";
 
@@ -29,6 +29,7 @@ export interface Highlight {
   selectedText: string;
   prefixText: string;
   suffixText: string;
+  note?: string;
   articleContentVersion: number;
   createdAt: string;
   updatedAt: string;
@@ -64,6 +65,7 @@ export interface NewHighlightInput {
   selectedText: string;
   prefixText: string;
   suffixText: string;
+  note?: string;
   articleContentVersion: number;
   createdAt: string;
   updatedAt: string;

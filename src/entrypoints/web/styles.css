@@ -1,24 +1,24 @@
 :root {
-  --paper: #f5f1e8;
-  --paper-deep: #ebe4d6;
-  --surface: #fffdf8;
+  --paper: #f7f4ed;
+  --paper-deep: #e5dfd0;
+  --surface: #fffefb;
   --surface-raised: #ffffff;
-  --ink: #17201e;
-  --ink-soft: #34413e;
-  --muted: #6c7570;
-  --line: #dcd5c8;
-  --accent: #a5422d;
-  --accent-dark: #7b2e20;
-  --accent-soft: #f2dfd8;
-  --focus: #1f66d1;
-  --danger: #a4302f;
+  --ink: #2a312e;
+  --ink-soft: #4e5a55;
+  --muted: #828c88;
+  --line: #e3decb;
+  --accent: #b0503a;
+  --accent-dark: #8b3826;
+  --accent-soft: #f5e4df;
+  --focus: #3770cd;
+  --danger: #b24140;
   --word: #f8df72;
   --word-border: #b78f12;
   --sentence: #bce6c8;
   --sentence-border: #3d8a55;
   --other: #bddff1;
   --other-border: #3c7f9e;
-  --shadow: 0 18px 50px rgb(45 39 28 / 10%);
+  --shadow: 0 16px 40px rgb(70 65 55 / 6%), 0 4px 12px rgb(70 65 55 / 4%);
   --font-ui:
     Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-reading:
