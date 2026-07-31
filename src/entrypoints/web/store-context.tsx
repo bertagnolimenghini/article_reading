@@ -8,10 +8,13 @@ import {
 } from "react";
 
 import { readingStore } from "../../integrations/storage";
+import { DeepSeekTranslator } from "../../integrations/ai/deepseek-translator";
 import type { ReadingStore } from "../../shared/ports/reading-store";
+import type { Translator } from "../../shared/ports/translator";
 
 interface StoreContextValue {
   store: ReadingStore;
+  translator: Translator;
   revision: number;
   refresh: () => void;
 }
@@ -27,6 +30,7 @@ export function StoreProvider({ children }: PropsWithChildren) {
   const value = useMemo(
     () => ({
       store: readingStore,
+      translator: new DeepSeekTranslator(),
       revision,
       refresh,
     }),

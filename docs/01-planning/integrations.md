@@ -6,7 +6,7 @@
 
 ## 1. 当前结论
 
-MVP 不调用外部 API，不使用云服务、后端、本地数据库服务、本地模型或独立运行服务。文章、高亮和设置只保存在当前浏览器 IndexedDB。
+MVP 阶段不调用外部 API。目前已进入 M6 阶段，为实现自动翻译，正式引入对国内大模型厂商（DeepSeek API）的直接调用。除大模型接口外，依然不使用其他云服务、后端、本地数据库服务或独立运行服务。文章、高亮和设置主体仍然只保存在当前浏览器 IndexedDB。
 
 Tiptap、Dexie、DOMPurify 等随前端构建产物一起运行的开源库，不属于“需要单独部署维护的本地服务”。
 
@@ -72,7 +72,7 @@ interface ExternalCapability<Input, Output> {
 
 ## 7. 当前配置
 
-- `.env.example` 不需要真实 API 变量。
+- 生产环境绝对不包含密钥。项目根目录的 `.env.example` 提供 `VITE_DEEPSEEK_API_KEY` 的占位说明，开发者需自行创建 `.env.local` 配置真实密钥（该文件被 git 忽略）。
 - 开发和测试不依赖网络。
 - Playwright 流程不得请求未声明的第三方域名。
 - JSON 备份不包含环境变量、令牌、日志或厂商配置。

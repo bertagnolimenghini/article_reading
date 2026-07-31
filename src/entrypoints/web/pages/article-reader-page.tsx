@@ -205,7 +205,8 @@ export function ArticleReaderPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const articleState = useArticle(articleId);
   const highlightState = useArticleHighlights(articleId);
-  const { store, refresh } = useStore();
+  const storeContext = useStore();
+  const { store, refresh } = storeContext;
   const [editingMetadata, setEditingMetadata] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [targetHighlightId, setTargetHighlightId] = useState<string | null>(
@@ -387,6 +388,23 @@ export function ArticleReaderPage() {
       setMessage(
         caught instanceof Error ? caught.message : "删除高亮失败。",
       );
+    }
+  }
+
+  async function handleSidebarTranslate(
+    prefixText: string,
+    selectedText: string,
+    suffixText: string,
+  ) {
+    try {
+      return await storeContext.translator.translate(
+        prefixText,
+        selectedText,
+        suffixText,
+      );
+    } catch (caught) {
+      // Re-throw to let the editor show the alert
+      throw caught;
     }
   }
 
@@ -586,6 +604,13 @@ export function ArticleReaderPage() {
                       <HighlightNoteEditor 
                         initialNote={highlight.note}
                         onSave={(note) => handleSidebarUpdateNote(highlight.id, note)}
+                        onTranslate={() =>
+                          handleSidebarTranslate(
+                            highlight.prefixText,
+                            highlight.selectedText,
+                            highlight.suffixText,
+                          )
+                        }
                         disabled={!isValid}
                       />
 

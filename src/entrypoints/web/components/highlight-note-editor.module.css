@@ -72,10 +72,42 @@
   gap: 8px;
 }
 
+.translateButton {
+  color: var(--accent);
+  margin-right: auto;
+}
+
 .cancelButton,
 .saveButton {
   min-height: 32px;
   padding: 4px 12px;
   font-size: 13px;
   border-radius: 6px;
+}
+
+.displayActions {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.translateButtonSmall {
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 4px 8px;
+  transition: all 160ms ease;
+}
+
+.translateButtonSmall:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.translateButtonSmall:disabled {
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
 }

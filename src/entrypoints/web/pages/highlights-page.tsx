@@ -23,7 +23,8 @@ export function HighlightsPage() {
   const [filter, setFilter] = useState<HighlightFilter>("all");
   const articles = useArticles();
   const highlights = useAllHighlights();
-  const { store, refresh } = useStore();
+  const storeContext = useStore();
+  const { store, refresh } = storeContext;
   const [message, setMessage] = useState<string | null>(null);
 
   async function handleUpdateNote(highlightId: string, note: string) {
@@ -34,6 +35,22 @@ export function HighlightsPage() {
       setMessage(
         caught instanceof Error ? caught.message : "修改批注失败。",
       );
+    }
+  }
+
+  async function handleGlobalTranslate(
+    prefixText: string,
+    selectedText: string,
+    suffixText: string,
+  ) {
+    try {
+      return await storeContext.translator.translate(
+        prefixText,
+        selectedText,
+        suffixText,
+      );
+    } catch (caught) {
+      throw caught;
     }
   }
 
@@ -255,6 +272,13 @@ export function HighlightsPage() {
                         <HighlightNoteEditor 
                           initialNote={highlight.note}
                           onSave={(note) => handleUpdateNote(highlight.id, note)}
+                          onTranslate={() =>
+                            handleGlobalTranslate(
+                              highlight.prefixText,
+                              highlight.selectedText,
+                              highlight.suffixText,
+                            )
+                          }
                           disabled={!isValid}
                         />
                       </div>

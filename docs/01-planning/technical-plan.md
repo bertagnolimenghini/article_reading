@@ -14,6 +14,7 @@ MVP 是纯前端、本机运行的单页 Web 应用：
 - Dexie 封装 IndexedDB。
 - DOMPurify 清洗粘贴 HTML。
 - CSS Modules 与全局 CSS 变量管理样式和高亮颜色。
+- 外部 API：通过本地环境变量配置密钥，前端按需调用 DeepSeek API 进行上下文翻译。
 - Vitest + Testing Library 覆盖领域与组件；Playwright 覆盖核心用户流程。
 
 不使用后端、Docker、本地数据库服务、本地模型、远程 API 或在线部署。
@@ -89,6 +90,16 @@ shared
 4. 显示文件版本和各实体数量。
 5. 用户确认后，在一个读写事务中清空并写入全部数据。
 6. 解析、校验或事务失败时保留原数据。
+
+### 3.6 AI 上下文翻译
+
+1. 点击 UI 上的 `translate` 按钮触发。
+2. 前端直连 DeepSeek `deepseek-v4-flash` 接口，使用 `fetch` 发送。
+3. 密钥通过本地 `.env.local` 文件配置，并在 Vite 中以 `VITE_DEEPSEEK_API_KEY` 形式注入，绝不随应用打包上传或导出。
+4. Prompt 规范：
+   - System Prompt: `结合上下文，将【划线内容】翻译为地道中文。仅输出最终译文，严禁输出任何解释或多余字符。`
+   - User Prompt: `前文：{prefixText} 【划线内容】：{selectedText} 后文：{suffixText}`
+5. 结果返回后以换行追加的形式写入对应高亮的 `note` 字段。
 
 ## 4. 错误处理
 
