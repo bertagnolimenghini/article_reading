@@ -71,16 +71,17 @@
 .articleSurface {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: 0 12px 40px rgb(45 39 28 / 6%);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
   min-height: 720px;
   padding: 56px 6vw 24px;
 }
 
 .highlightSidebar {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: none;
   border-radius: 16px;
+  box-shadow: var(--shadow);
   max-height: calc(100vh - 114px);
   overflow: auto;
   padding: 20px;
@@ -147,20 +148,19 @@
 
 .highlightCard {
   background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 11px;
+  border: none;
+  border-radius: 0;
   color: var(--ink);
   display: grid;
-  gap: 8px;
-  padding: 13px;
+  gap: 12px;
+  padding: 20px 0;
   position: relative;
   text-align: left;
   width: 100%;
 }
 
 .highlightCard:hover {
-  background: var(--paper);
-  border-color: #bbb2a3;
+  background: transparent;
 }
 
 .highlightCardInvalid {
@@ -227,11 +227,11 @@
 
 .kindBadge {
   border-radius: 999px;
-  color: var(--ink);
-  font-size: 10px;
-  font-weight: 800;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
   justify-self: start;
-  padding: 4px 7px;
+  padding: 4px 8px;
 }
 
 .kind_word {
@@ -264,11 +264,10 @@
 
 .highlightCardActions {
   align-items: end;
-  border-top: 1px solid var(--line);
   display: flex;
   gap: 8px;
   justify-content: space-between;
-  padding-top: 9px;
+  padding-top: 4px;
   position: relative;
   z-index: 2;
 }
@@ -282,11 +281,10 @@
 }
 
 .kindSelector {
-  background: rgba(0, 0, 0, 0.04);
+  background: transparent;
   border-radius: 6px;
   display: flex;
-  gap: 2px;
-  padding: 2px;
+  gap: 4px;
 }
 
 .kindOption {
@@ -304,23 +302,10 @@
   color: var(--ink);
 }
 
-.kindOptionActive_word {
-  background: var(--word);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-  color: var(--ink);
-  font-weight: 750;
-}
-
-.kindOptionActive_sentence {
-  background: var(--sentence);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-  color: var(--ink);
-  font-weight: 750;
-}
-
+.kindOptionActive_word,
+.kindOptionActive_sentence,
 .kindOptionActive_other {
-  background: var(--other);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  background: rgba(0, 0, 0, 0.03);
   color: var(--ink);
   font-weight: 750;
 }
