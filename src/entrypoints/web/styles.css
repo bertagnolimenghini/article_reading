@@ -1,24 +1,24 @@
 :root {
-  --paper: #f7f4ed;
+  --paper: #fcfbf8;
   --paper-deep: #e5dfd0;
-  --surface: #fffefb;
+  --surface: #ffffff;
   --surface-raised: #ffffff;
-  --ink: #2a312e;
-  --ink-soft: #4e5a55;
-  --muted: #828c88;
-  --line: #e3decb;
-  --accent: #b0503a;
-  --accent-dark: #8b3826;
-  --accent-soft: #f5e4df;
+  --ink: #111111;
+  --ink-soft: #737373;
+  --muted: #8e8e8e;
+  --line: rgba(0, 0, 0, 0.04);
+  --accent: #111111;
+  --accent-dark: #000000;
+  --accent-soft: #f5f5f5;
   --focus: #3770cd;
   --danger: #b24140;
-  --word: #f8df72;
-  --word-border: #b78f12;
-  --sentence: #bce6c8;
-  --sentence-border: #3d8a55;
-  --other: #bddff1;
-  --other-border: #3c7f9e;
-  --shadow: 0 16px 40px rgb(70 65 55 / 6%), 0 4px 12px rgb(70 65 55 / 4%);
+  --word: rgba(253, 224, 71, 0.4);
+  --word-border: transparent;
+  --sentence: rgba(167, 243, 208, 0.4);
+  --sentence-border: transparent;
+  --other: rgba(186, 230, 253, 0.4);
+  --other-border: transparent;
+  --shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02);
   --font-ui:
     Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-reading:
@@ -114,7 +114,7 @@ p {
 .button {
   align-items: center;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 6px;
   cursor: pointer;
   display: inline-flex;
   font-size: 14px;
@@ -125,14 +125,9 @@ p {
   padding: 9px 16px;
   text-decoration: none;
   transition:
-    background 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    transform 150ms ease;
-}
-
-.button:hover {
-  transform: translateY(-1px);
+    background 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
 }
 
 .button:disabled {
@@ -154,6 +149,10 @@ p {
   background: var(--surface);
   border-color: var(--line);
   color: var(--ink);
+}
+
+.button:hover {
+  filter: brightness(0.95);
 }
 
 .button--ghost {
@@ -182,9 +181,9 @@ p {
 
 .input,
 .select {
-  background: var(--surface-raised);
+  background: transparent;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
   color: var(--ink);
   min-height: 44px;
   padding: 10px 12px;
@@ -198,8 +197,8 @@ p {
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 8px 30px rgb(45 39 28 / 5%);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
 }
 
 .status-message {
@@ -310,13 +309,14 @@ p {
 }
 
 .reading-document h1 {
-  font-size: 2em;
-  margin: 1.4em 0 0.65em;
+  font-size: 2.4em;
+  margin: 1.2em 0 0.5em;
+  line-height: 1.15;
 }
 
 .reading-document h2 {
-  font-size: 1.5em;
-  margin: 1.5em 0 0.6em;
+  font-size: 1.7em;
+  margin: 1.3em 0 0.5em;
 }
 
 .reading-document h3 {
@@ -340,7 +340,8 @@ p {
 }
 
 .reading-document p {
-  margin: 0 0 1.25em;
+  line-height: 1.8;
+  margin: 0 0 1.5em;
 }
 
 .reading-document blockquote {
@@ -357,10 +358,10 @@ p {
 }
 
 .reading-highlight {
-  border-bottom: 2px solid transparent;
-  border-radius: 3px;
+  border-bottom: 0px solid transparent;
+  border-radius: 2px;
   cursor: pointer;
-  padding: 0 1px;
+  padding: 2px 0;
   transition:
     filter 120ms ease,
     outline 120ms ease;
@@ -371,18 +372,15 @@ p {
 }
 
 .reading-highlight--word {
-  background: color-mix(in srgb, var(--word) 76%, transparent);
-  border-bottom-color: var(--word-border);
+  background: var(--word);
 }
 
 .reading-highlight--sentence {
-  background: color-mix(in srgb, var(--sentence) 72%, transparent);
-  border-bottom-color: var(--sentence-border);
+  background: var(--sentence);
 }
 
 .reading-highlight--other {
-  background: color-mix(in srgb, var(--other) 72%, transparent);
-  border-bottom-color: var(--other-border);
+  background: var(--other);
 }
 
 .reading-highlight--target {
