@@ -565,6 +565,7 @@ export function HighlightedArticle({
         onClick={handleArticleClick}
         onKeyUp={handleSelectionEnd}
         onMouseUp={handleSelectionEnd}
+        onTouchEnd={handleSelectionEnd}
       >
         <EditorContent editor={editor} />
       </div>

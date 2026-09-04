@@ -9,12 +9,15 @@ import {
 
 import { readingStore } from "../../integrations/storage";
 import { DeepSeekTranslator } from "../../integrations/ai/deepseek-translator";
+import { deepSeekKeyStore } from "../../integrations/security/deepseek-key-store";
+import type { ApiKeyStore } from "../../shared/ports/api-key-store";
 import type { ReadingStore } from "../../shared/ports/reading-store";
 import type { Translator } from "../../shared/ports/translator";
 
 interface StoreContextValue {
   store: ReadingStore;
   translator: Translator;
+  apiKeyStore: ApiKeyStore;
   revision: number;
   refresh: () => void;
 }
@@ -30,7 +33,8 @@ export function StoreProvider({ children }: PropsWithChildren) {
   const value = useMemo(
     () => ({
       store: readingStore,
-      translator: new DeepSeekTranslator(),
+      translator: new DeepSeekTranslator(deepSeekKeyStore),
+      apiKeyStore: deepSeekKeyStore,
       revision,
       refresh,
     }),

@@ -1,5 +1,12 @@
 import { useState, type ChangeEvent } from "react";
 import { Link } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
+import {
+  Directory,
+  Encoding,
+  Filesystem,
+} from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
 
 import { parseBackupJson } from "../../../integrations/storage";
 import type { BackupPreview } from "../../../shared/domain";
@@ -7,8 +14,27 @@ import { formatLocalDate } from "../../../shared/format";
 import { useStore } from "../store-context";
 import styles from "./data.module.css";
 
-function downloadJson(filename: string, value: unknown) {
-  const blob = new Blob([JSON.stringify(value, null, 2)], {
+async function downloadJson(filename: string, value: unknown) {
+  const serialized = JSON.stringify(value, null, 2);
+
+  if (Capacitor.isNativePlatform()) {
+    const saved = await Filesystem.writeFile({
+      data: serialized,
+      directory: Directory.Cache,
+      encoding: Encoding.UTF8,
+      path: `backups/${filename}`,
+      recursive: true,
+    });
+    await Share.share({
+      dialogTitle: "保存或分享备份",
+      text: "Article Reading 完整数据备份",
+      title: filename,
+      url: saved.uri,
+    });
+    return;
+  }
+
+  const blob = new Blob([serialized], {
     type: "application/json;charset=utf-8",
   });
   const url = URL.createObjectURL(blob);
@@ -34,7 +60,7 @@ export function DataPage() {
     try {
       const backup = await store.exportData();
       const date = backup.exportedAt.slice(0, 10);
-      downloadJson(`article-reading-backup-${date}.json`, backup);
+      await downloadJson(`article-reading-backup-${date}.json`, backup);
       setMessage(
         `已导出 ${backup.articles.length} 篇文章、${backup.highlights.length} 条高亮和 ${backup.settings.length} 项设置。`,
       );
@@ -109,7 +135,7 @@ export function DataPage() {
           <p className="eyebrow">本地数据</p>
           <h1>数据备份</h1>
           <p>
-            文章和高亮只保存在当前浏览器。定期导出 JSON，避免清理浏览器数据后无法恢复。
+            文章、高亮和批注保存在本 App。关闭或重启后仍可读取；卸载或清除应用数据前请先导出 JSON。
           </p>
         </div>
         <Link className="button button--secondary" to="/articles">
@@ -221,8 +247,7 @@ export function DataPage() {
       <aside className={styles.localNote}>
         <strong>本地数据说明</strong>
         <p>
-          本应用不上传文章，也不调用外部 API。使用隐私模式、清理站点数据或更换浏览器配置都可能移除
-          IndexedDB，请保留最近的导出文件。
+          App 内的 IndexedDB 是数据来源。卸载 App、清除应用数据或更换手机都会移除数据，请保留最近的导出文件。只有主动使用 AI 翻译时，所选文字及其上下文才会发送到已配置的翻译服务。
         </p>
       </aside>
     </section>

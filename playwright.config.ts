@@ -26,6 +26,14 @@ export default defineConfig({
         channel: "msedge",
       },
     },
+    {
+      name: "mobile-chrome",
+      use: {
+        ...devices["Pixel 5"],
+        channel: "chrome",
+        viewport: { width: 360, height: 800 },
+      },
+    },
   ],
   webServer: {
     command:

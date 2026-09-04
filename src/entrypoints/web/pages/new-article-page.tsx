@@ -1,4 +1,9 @@
-import { useMemo, useState, type ClipboardEvent } from "react";
+import {
+  useMemo,
+  useState,
+  type ClipboardEvent,
+  type FormEvent,
+} from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
@@ -23,6 +28,32 @@ interface ImportedContent {
   sanitizedHtml: string;
 }
 
+function getEditableClipboardContent(element: HTMLDivElement) {
+  const text = element.innerText || element.textContent || "";
+  const container = element.cloneNode(true) as HTMLDivElement;
+
+  Array.from(container.children).forEach((child) => {
+    if (child.tagName.toLowerCase() !== "div") {
+      return;
+    }
+
+    const paragraph = document.createElement("p");
+    paragraph.append(...Array.from(child.childNodes));
+    child.replaceWith(paragraph);
+  });
+
+  const html = container.innerHTML;
+  const hasSupportedMarkup =
+    /<(?:a|b|blockquote|br|div|em|h[1-6]|i|li|ol|p|strong|ul)\b/iu.test(
+      html,
+    );
+
+  return {
+    html: hasSupportedMarkup ? html : "",
+    text,
+  };
+}
+
 export function NewArticlePage() {
   const navigate = useNavigate();
   const { store, refresh } = useStore();
@@ -37,21 +68,18 @@ export function NewArticlePage() {
     [imported],
   );
 
-  function handlePaste(event: ClipboardEvent<HTMLDivElement>) {
-    event.preventDefault();
+  function importClipboardContent(input: { html: string; text: string }) {
     setError(null);
 
     try {
-      const html = event.clipboardData.getData("text/html");
-      const text = event.clipboardData.getData("text/plain");
-      const next = importArticleContent({ html, text });
+      const next = importArticleContent(input);
       setImported(next);
       setLanguage(detectArticleLanguage(next.plainText));
 
       if (!normalizeArticleTitle(title)) {
         setTitle(suggestArticleTitle(next.plainText));
       }
-      
+
       // Reset scroll position to top so the user sees the start of the preview
       // and isn't confused by the sticky header covering text if they were scrolled down.
       window.scrollTo(0, 0);
@@ -61,6 +89,28 @@ export function NewArticlePage() {
         caught instanceof Error ? caught.message : "无法处理粘贴的文章。",
       );
     }
+  }
+
+  function handlePaste(event: ClipboardEvent<HTMLDivElement>) {
+    event.preventDefault();
+    importClipboardContent({
+      html: event.clipboardData.getData("text/html"),
+      text: event.clipboardData.getData("text/plain"),
+    });
+  }
+
+  function handleClipboardHistoryInput(event: FormEvent<HTMLDivElement>) {
+    const inputEvent = event.nativeEvent as InputEvent;
+    if (inputEvent.isComposing) {
+      return;
+    }
+
+    const content = getEditableClipboardContent(event.currentTarget);
+    if (!content.text.trim()) {
+      return;
+    }
+
+    importClipboardContent(content);
   }
 
   async function handleSave() {
@@ -196,24 +246,30 @@ export function NewArticlePage() {
 
         <div className={`${styles.pasteWorkspace} panel`}>
           {!imported ? (
-            <div
-              aria-label="文章粘贴区域"
-              className={styles.pasteTarget}
-              contentEditable
-              onPaste={handlePaste}
-              role="textbox"
-              suppressContentEditableWarning
-              tabIndex={0}
-            >
-              <span className={styles.pasteGlyph}>Aa</span>
-              <strong>点击这里，然后粘贴文章</strong>
-              <p>
-                支持从网页复制的中文或英文正文。保存后正文会锁定，避免高亮位置失效。
-              </p>
-              <kbd>Ctrl</kbd> + <kbd>V</kbd>
+            <div className={styles.pasteTargetShell} key="paste-target">
+              <div
+                aria-label="文章粘贴区域"
+                className={styles.pasteTarget}
+                contentEditable
+                onInput={handleClipboardHistoryInput}
+                onPaste={handlePaste}
+                role="textbox"
+                suppressContentEditableWarning
+                tabIndex={0}
+              />
+              <div aria-hidden="true" className={styles.pastePrompt}>
+                <span className={styles.pasteGlyph}>Aa</span>
+                <strong>点击这里，然后粘贴文章</strong>
+                <p>
+                  支持从网页复制的中文或英文正文。保存后正文会锁定，避免高亮位置失效。
+                </p>
+                <span>
+                  电脑按 <kbd>Ctrl</kbd> + <kbd>V</kbd>；手机可长按“粘贴”或从剪贴板历史选择
+                </span>
+              </div>
             </div>
           ) : (
-            <div className={styles.previewWrap}>
+            <div className={styles.previewWrap} key="article-preview">
               <div className={styles.previewHeader}>
                 <span>清洗后的文章预览</span>
                 <button

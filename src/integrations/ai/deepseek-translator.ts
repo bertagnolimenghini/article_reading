@@ -1,4 +1,5 @@
 import type { Translator } from "../../shared/ports/translator";
+import type { ApiKeyStore } from "../../shared/ports/api-key-store";
 
 interface DeepSeekResponse {
   choices?: Array<{
@@ -9,19 +10,16 @@ interface DeepSeekResponse {
 }
 
 export class DeepSeekTranslator implements Translator {
-  private readonly apiKey: string | undefined;
-
-  constructor() {
-    this.apiKey = import.meta.env.VITE_DEEPSEEK_API_KEY;
-  }
+  constructor(private readonly apiKeyStore: ApiKeyStore) {}
 
   async translate(
     prefixText: string,
     selectedText: string,
     suffixText: string,
   ): Promise<string> {
-    if (!this.apiKey) {
-      throw new Error("未配置 DeepSeek API 密钥，请配置环境变量 VITE_DEEPSEEK_API_KEY（如系统环境变量或 .env.local 中）。");
+    const apiKey = await this.apiKeyStore.getKey();
+    if (!apiKey) {
+      throw new Error("未配置 DeepSeek API 密钥，请先在“设置”页面填写。");
     }
 
     const systemPrompt = "结合上下文，将【划线内容】翻译为地道中文。仅输出最终译文，严禁输出任何解释或多余字符。";
@@ -33,7 +31,7 @@ export class DeepSeekTranslator implements Translator {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${this.apiKey}`,
+          Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
           model: "deepseek-v4-flash",

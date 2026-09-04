@@ -72,3 +72,22 @@
   white-space: nowrap;
   width: 1px;
 }
+
+@media (max-width: 760px) {
+  .floatingMenu {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    left: 12px !important;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    right: 12px;
+    top: auto !important;
+    transform: none;
+  }
+
+  .kindButton,
+  .deleteButton,
+  .closeButton {
+    flex: 1 0 auto;
+    min-height: 40px;
+  }
+}

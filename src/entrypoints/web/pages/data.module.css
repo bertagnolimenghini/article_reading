@@ -148,3 +148,51 @@
   line-height: 1.7;
   margin: 5px 0 0;
 }
+
+@media (max-width: 900px) {
+  .dataGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .preview {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .preview dl {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .dataCard {
+    gap: 16px;
+    grid-template-columns: 42px minmax(0, 1fr);
+    padding: 20px;
+  }
+
+  .dataCard > :global(.button),
+  .fileButton {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+
+  .dataCard h2,
+  .preview h2 {
+    font-size: 24px;
+  }
+
+  .preview {
+    padding: 20px;
+  }
+
+  .preview > :global(.button) {
+    width: 100%;
+  }
+
+  .localNote {
+    margin-top: 24px;
+  }
+}

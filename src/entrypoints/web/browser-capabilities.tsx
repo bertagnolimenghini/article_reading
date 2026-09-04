@@ -15,7 +15,7 @@ export interface BrowserCapabilityEnvironment {
 
 const CAPABILITY_LABELS: Record<RequiredBrowserCapability, string> = {
   "crypto.randomUUID": "安全的本地 ID 生成",
-  indexedDB: "浏览器本地数据库（IndexedDB）",
+  indexedDB: "本地数据库（IndexedDB）",
   "Intl.Segmenter": "中英文分词与分句（Intl.Segmenter）",
 };
 
@@ -55,10 +55,10 @@ export function UnsupportedBrowserPage({
         className="browser-support-card"
         role="alert"
       >
-        <p className="eyebrow">浏览器检查</p>
-        <h1 id="unsupported-browser-title">不支持当前浏览器</h1>
+        <p className="eyebrow">运行环境检查</p>
+        <h1 id="unsupported-browser-title">当前环境不受支持</h1>
         <p>
-          当前浏览器缺少本地阅读、高亮和数据保存所需的能力：
+          当前运行环境缺少本地阅读、高亮和数据保存所需的能力：
         </p>
         <ul>
           {missingCapabilities.map((capability) => (
@@ -66,7 +66,7 @@ export function UnsupportedBrowserPage({
           ))}
         </ul>
         <p>
-          请改用当前稳定版 Chrome 或 Edge。应用不会改用云端服务，也不会上传文章作为降级方案。
+          Android App 请更新系统 WebView；桌面测试请使用当前稳定版 Chrome 或 Edge。应用不会改用云端服务，也不会上传文章作为降级方案。
         </p>
       </section>
     </main>
@@ -83,7 +83,7 @@ export function StartupFailurePage() {
       >
         <p className="eyebrow">启动错误</p>
         <h1 id="startup-failure-title">应用启动失败</h1>
-        <p>请刷新页面重试；如果问题持续出现，请保留现有浏览器数据并检查本机启动终端。</p>
+        <p>请关闭并重新打开 App；如果问题持续出现，请先保留已有 JSON 备份，再检查应用版本。</p>
       </section>
     </main>
   );

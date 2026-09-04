@@ -479,6 +479,12 @@ export function ArticleReaderPage() {
           </div>
         </div>
         <div className={styles.headerActions}>
+          <Link
+            className="button button--secondary"
+            to={`/articles/${article.id}/export`}
+          >
+            导出 PDF
+          </Link>
           <button
             className="button button--secondary"
             onClick={() => setEditingMetadata(true)}

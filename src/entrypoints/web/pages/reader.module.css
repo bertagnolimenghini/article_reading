@@ -376,3 +376,85 @@
     padding-right: 4vw;
   }
 }
+
+@media (max-width: 760px) {
+  .readerHeader {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .readerHeader h1 {
+    font-size: clamp(32px, 10vw, 44px);
+    margin-top: 12px;
+  }
+
+  .headerActions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .readerNotice {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .readerLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .articleSurface {
+    border-radius: 10px;
+    min-height: 0;
+    padding: 30px 20px 12px;
+  }
+
+  .highlightSidebar {
+    max-height: none;
+    padding: 18px;
+    position: static;
+  }
+
+  .highlightCardActions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .kindSelectorWrapper {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kindSelector {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .kindOption {
+    min-height: 40px;
+  }
+
+  .highlightCardActions > button {
+    align-self: flex-end;
+    min-height: 40px;
+  }
+
+  .dialogBackdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .dialog {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    max-height: calc(100dvh - 20px);
+    overflow: auto;
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .dialog h2 {
+    font-size: 27px;
+  }
+}

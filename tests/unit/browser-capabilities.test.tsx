@@ -32,9 +32,9 @@ describe("浏览器能力检查", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "不支持当前浏览器" }),
+      screen.getByRole("heading", { name: "当前环境不受支持" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/浏览器本地数据库/u)).toBeInTheDocument();
+    expect(screen.getByText(/本地数据库/u)).toBeInTheDocument();
     expect(screen.getByText(/中英文分词与分句/u)).toBeInTheDocument();
     expect(screen.getByText(/不会改用云端服务/u)).toBeInTheDocument();
   });

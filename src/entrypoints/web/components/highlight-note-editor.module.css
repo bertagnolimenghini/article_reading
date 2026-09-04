@@ -111,3 +111,21 @@
   color: var(--muted);
   cursor: not-allowed;
 }
+
+@media (max-width: 760px) {
+  .actions,
+  .displayActions {
+    flex-wrap: wrap;
+  }
+
+  .cancelButton,
+  .saveButton,
+  .translateButtonSmall {
+    min-height: 40px;
+  }
+
+  .translateButton {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+}

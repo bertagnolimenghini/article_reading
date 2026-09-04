@@ -151,31 +151,46 @@
   overflow: clip;
 }
 
+.pasteTargetShell {
+  min-height: 640px;
+  position: relative;
+}
+
 .pasteTarget {
+  cursor: text;
+  inset: 0;
+  min-height: 640px;
+  position: absolute;
+  z-index: 1;
+}
+
+.pastePrompt {
   align-items: center;
   color: var(--muted);
-  cursor: text;
   display: flex;
   flex-direction: column;
+  inset: 0;
   justify-content: center;
   min-height: 640px;
   padding: 48px;
+  pointer-events: none;
+  position: absolute;
   text-align: center;
 }
 
-.pasteTarget strong {
+.pastePrompt strong {
   color: var(--ink);
   font-family: var(--font-reading);
   font-size: 27px;
   margin-bottom: 10px;
 }
 
-.pasteTarget p {
+.pastePrompt p {
   line-height: 1.7;
   max-width: 520px;
 }
 
-.pasteTarget kbd {
+.pastePrompt kbd {
   background: var(--surface-raised);
   border: 1px solid var(--line);
   border-bottom-width: 3px;
@@ -242,5 +257,88 @@
 
   .previewWrap {
     padding: 0 28px;
+  }
+}
+
+@media (max-width: 760px) {
+  .libraryToolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .searchField {
+    max-width: none;
+    width: 100%;
+  }
+
+  .libraryStats {
+    justify-content: flex-start;
+  }
+
+  .libraryStats strong:first-child {
+    margin-left: 0;
+  }
+
+  .articleCard {
+    min-height: 0;
+    padding: 20px;
+  }
+
+  .articleTitle {
+    font-size: 23px;
+  }
+
+  .cardFooter {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .cardActions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  .cardActions :global(.button) {
+    min-height: 44px;
+  }
+
+  .importLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .importPanel {
+    padding: 20px;
+    position: static;
+  }
+
+  .pasteWorkspace,
+  .pasteTarget,
+  .pasteTargetShell,
+  .pastePrompt {
+    min-height: 360px;
+  }
+
+  .pastePrompt {
+    padding: 32px 20px;
+  }
+
+  .pastePrompt strong {
+    font-size: 24px;
+  }
+
+  .previewWrap {
+    padding: 0 20px;
+  }
+
+  .previewHeader {
+    top: 62px;
+  }
+
+  .previewHeader :global(.button) {
+    min-height: 40px;
+    padding-inline: 10px;
   }
 }

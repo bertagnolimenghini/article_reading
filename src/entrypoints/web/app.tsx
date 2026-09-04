@@ -5,6 +5,8 @@ import { ArticlesPage } from "./pages/articles-page";
 import { DataPage } from "./pages/data-page";
 import { HighlightsPage } from "./pages/highlights-page";
 import { NewArticlePage } from "./pages/new-article-page";
+import { ReadingCopyPage } from "./pages/reading-copy-page";
+import { SettingsPage } from "./pages/settings-page";
 import styles from "./app.module.css";
 
 function Shell() {
@@ -42,6 +44,14 @@ function Shell() {
           >
             数据备份
           </NavLink>
+          <NavLink
+            className={({ isActive }) =>
+              isActive ? styles.activeLink : styles.navLink
+            }
+            to="/settings"
+          >
+            设置
+          </NavLink>
         </nav>
       </header>
       <main className={styles.main}>
@@ -53,8 +63,13 @@ function Shell() {
             element={<ArticleReaderPage />}
             path="/articles/:articleId"
           />
+          <Route
+            element={<ReadingCopyPage />}
+            path="/articles/:articleId/export"
+          />
           <Route element={<HighlightsPage />} path="/highlights" />
           <Route element={<DataPage />} path="/data" />
+          <Route element={<SettingsPage />} path="/settings" />
           <Route
             element={
               <section className="empty-state">

@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
+  envPrefix: "ARTICLE_READING_PUBLIC_",
   plugins: [react()],
   server: {
     host: "127.0.0.1",

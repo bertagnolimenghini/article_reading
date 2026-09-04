@@ -1,10 +1,37 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const storeMocks = vi.hoisted(() => ({
   exportData: vi.fn(),
   importData: vi.fn(),
   refresh: vi.fn(),
+}));
+
+const nativeMocks = vi.hoisted(() => ({
+  isNativePlatform: vi.fn(() => false),
+  share: vi.fn(),
+  writeFile: vi.fn(),
+}));
+
+vi.mock("@capacitor/core", () => ({
+  Capacitor: {
+    isNativePlatform: nativeMocks.isNativePlatform,
+  },
+}));
+
+vi.mock("@capacitor/filesystem", () => ({
+  Directory: { Cache: "CACHE" },
+  Encoding: { UTF8: "utf8" },
+  Filesystem: { writeFile: nativeMocks.writeFile },
+}));
+
+vi.mock("@capacitor/share", () => ({
+  Share: { share: nativeMocks.share },
 }));
 
 vi.mock("../../src/entrypoints/web/store-context", () => ({
@@ -56,6 +83,13 @@ const backup = {
 };
 
 describe("数据备份页面", () => {
+  beforeEach(() => {
+    nativeMocks.isNativePlatform.mockReturnValue(false);
+    nativeMocks.share.mockReset();
+    nativeMocks.writeFile.mockReset();
+    storeMocks.exportData.mockReset();
+  });
+
   it("校验文件后显示文章、高亮和设置数量", async () => {
     const file = new File([JSON.stringify(backup)], "backup.json", {
       type: "application/json",
@@ -79,5 +113,39 @@ describe("数据备份页面", () => {
     expect(screen.getByText("1 篇")).toBeInTheDocument();
     expect(screen.getByText("0 条")).toBeInTheDocument();
     expect(screen.getByText("1 项")).toBeInTheDocument();
+  });
+
+  it("Android App 导出时写入临时文件并打开系统分享", async () => {
+    nativeMocks.isNativePlatform.mockReturnValue(true);
+    nativeMocks.writeFile.mockResolvedValue({ uri: "content://backup.json" });
+    nativeMocks.share.mockResolvedValue({ activityType: "files" });
+    storeMocks.exportData.mockResolvedValue(backup);
+
+    render(
+      <MemoryRouter>
+        <DataPage />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "下载 JSON 备份" }));
+
+    await waitFor(() => {
+      expect(nativeMocks.writeFile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          directory: "CACHE",
+          encoding: "utf8",
+          path: "backups/article-reading-backup-2026-07-30.json",
+          recursive: true,
+        }),
+      );
+    });
+    expect(nativeMocks.share).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: "content://backup.json",
+      }),
+    );
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "已导出 1 篇文章、0 条高亮和 1 项设置",
+    );
   });
 });

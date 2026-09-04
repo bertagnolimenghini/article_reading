@@ -198,6 +198,16 @@ async function expectHighlightCount(page: Page, expectedCount: number) {
     .toBe(expectedCount);
 }
 
+async function expectNoHorizontalPageOverflow(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    )
+    .toBe(true);
+}
+
 async function invalidateOnlyHighlight(page: Page) {
   await page.evaluate(
     () =>
@@ -486,8 +496,9 @@ test("完成中英文文章、高亮归集、定位以及 JSON 整体恢复闭�
   ).toBeVisible();
 
   const sentenceSourceLink = page
-    .locator('a[href*="?highlight="]')
-    .filter({ hasText: "Learning grows through reflection." });
+    .locator("li")
+    .filter({ hasText: "Learning grows through reflection." })
+    .locator('a[href*="?highlight="]');
   await expect(sentenceSourceLink).toHaveCount(1);
   await sentenceSourceLink.click();
   await expect(page).toHaveURL(/\/articles\/[^?]+\?highlight=[^&]+$/u);
@@ -596,6 +607,52 @@ test("失效高亮会明确标记、停止定位并允许删除", async ({ page 
   await expect(sidebar.getByText("还没有高亮")).toBeVisible();
 });
 
+test("PDF 阅读副本保留正文高亮编号和完整批注", async ({ page }) => {
+  await pasteArticle(page, {
+    expectedLanguage: "en",
+    html: "<h1>Portable Notes</h1><p>Careful reading makes ideas durable.</p>",
+    sourceUrl: "https://example.com/portable-notes",
+    text: "Portable Notes\nCareful reading makes ideas durable.",
+    title: "Portable Reading Copy",
+  });
+  await createHighlight(page, "Careful reading", "其他");
+  await expectHighlightCount(page, 1);
+
+  const sidebar = page.locator("aside").filter({
+    has: page.getByRole("heading", { name: "本篇高亮" }),
+  });
+  const highlightCard = sidebar.locator("li").filter({
+    hasText: "Careful reading",
+  });
+  await highlightCard.getByRole("button", { name: "添加批注" }).click();
+  await highlightCard
+    .getByPlaceholder("写下你的批注...")
+    .fill("个人理解：慢读让观点留下来。\n\nAI 翻译：认真阅读使想法更持久。");
+  await highlightCard.getByRole("button", { name: "保存", exact: true }).click();
+  await expect(highlightCard).toContainText("AI 翻译：认真阅读使想法更持久。");
+
+  await page.getByRole("link", { name: "导出 PDF" }).click();
+  await expect(page).toHaveURL(/\/articles\/[^/]+\/export$/u);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Portable Reading Copy" }),
+  ).toBeVisible();
+  await expect(page.getByText("1 条有内容的批注", { exact: false })).toBeVisible();
+  await expect(
+    page.locator('[data-reading-copy-highlight="1"]'),
+  ).toContainText("Careful reading");
+  await expect(
+    page.locator('[data-reading-copy-number="1"]'),
+  ).toHaveText("1");
+  const readingCopyDocument = page.locator("[data-reading-copy-document]");
+  await expect(readingCopyDocument.getByText("ARTICLE READING · 阅读副本")).toHaveCount(0);
+  await expect(readingCopyDocument.getByText("高亮与批注", { exact: true })).toHaveCount(0);
+  await expect(readingCopyDocument.getByText("导出日期")).toHaveCount(0);
+  await expect(readingCopyDocument.getByText("https://example.com/portable-notes")).toHaveCount(0);
+  await expect(readingCopyDocument.getByText("正文、高亮与批注阅读副本")).toHaveCount(0);
+  await expect(page.getByText(/个人理解：慢读让观点留下来。/u)).toBeVisible();
+  await expect(page.getByText(/AI 翻译：认真阅读使想法更持久。/u)).toBeVisible();
+});
+
 test("20,000 字符和 100 条高亮的性能基线无明显阻塞", async ({
   page,
 }) => {
@@ -631,4 +688,66 @@ test("20,000 字符和 100 条高亮的性能基线无明显阻塞", async ({
     ),
   ).toBeVisible();
   expect(Date.now() - locateStartedAt).toBeLessThan(8_000);
+});
+
+test("手机剪贴板历史导入后可本地保存、刷新恢复和导航", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "mobile-chrome",
+    "此场景只验证手机触控视口。",
+  );
+
+  await expectNoHorizontalPageOverflow(page);
+  await expect(page.getByRole("navigation", { name: "主导航" })).toBeVisible();
+
+  await page.goto("/articles/new");
+  const clipboardHistoryTarget = page.getByRole("textbox", {
+    name: "文章粘贴区域",
+  });
+  await clipboardHistoryTarget.evaluate((element) => {
+    element.innerHTML =
+      "<div>手机阅读</div><div>这篇文章来自剪贴板历史，并保存在 App 本地。</div>";
+    element.dispatchEvent(
+      new InputEvent("input", {
+        bubbles: true,
+        data: null,
+        inputType: "insertFromPaste",
+      }),
+    );
+  });
+  await expect(page.getByText("清洗后的文章预览")).toBeVisible();
+  await expect(page.getByLabel("文章语言")).toHaveValue("zh");
+  await page.getByLabel("文章标题").fill("手机本地存储验证");
+  await page.getByRole("button", { name: "保存并开始阅读" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "手机本地存储验证" }),
+  ).toBeVisible();
+  await expect(page.locator(`${ARTICLE_DOCUMENT} p`)).toHaveCount(2);
+  await expectNoHorizontalPageOverflow(page);
+
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "手机本地存储验证" }),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "← 返回文章库" }).click();
+  await expect(
+    page.getByRole("link", { name: "手机本地存储验证", exact: true }),
+  ).toBeVisible();
+  await expectNoHorizontalPageOverflow(page);
+
+  await page.getByRole("link", { name: "高亮总览" }).click();
+  await expectNoHorizontalPageOverflow(page);
+  await page.getByRole("link", { name: "数据备份" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "数据备份" }),
+  ).toBeVisible();
+  await expectNoHorizontalPageOverflow(page);
+  await page.getByRole("link", { name: "设置", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "AI 翻译密钥" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "未配置" })).toBeVisible();
+  await expectNoHorizontalPageOverflow(page);
 });
