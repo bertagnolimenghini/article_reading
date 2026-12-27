@@ -1,0 +1,28 @@
+name: 功能建议（Feature Request）
+description: 提出新功能想法、交互优化或新视频平台支持建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本项目以维护者主导的 Issue 驱动方式演进，欢迎分享你的使用场景与想法！
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决什么问题或场景？
+      description: 描述日常阅读、高亮、复习或导入文稿中遇到的痛点。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的实现或交互方式
+      description: 简述你希望看到的效果（无需写代码）。
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 参考示例或补充说明（可选）
+      description: 例如公开测试链接、相关 API 文档链接等。

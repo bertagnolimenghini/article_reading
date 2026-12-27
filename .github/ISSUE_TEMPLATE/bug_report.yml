@@ -1,0 +1,41 @@
+name: Bug 反馈（Bug Report）
+description: 报告程序报错、显示异常、抓取失败或数据问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题！请务必确认不要在内容或截图中包含你的真实 API 密钥、GitHub Token 或敏感私人内容。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行平台
+      options:
+        - PC 浏览器（Chrome / Edge）
+        - Android App（APK）
+        - 两者均复现
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 简述你遇到了什么问题，预期行为是什么。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 ... 页面
+        2. 输入/点击 ...
+        3. 出现报错 ...
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 补充信息（可选）
+      description: 例如报错提示文字、测试用的公开视频链接、所选 AI 服务商名称（勿贴密钥）。

@@ -1,0 +1,307 @@
+.app {
+  min-height: 100vh;
+}
+
+.header {
+  align-items: center;
+  backdrop-filter: blur(18px);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  height: 76px;
+  justify-content: space-between;
+  padding: 0 4vw;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.brand {
+  align-items: center;
+  color: var(--ink);
+  display: flex;
+  flex-shrink: 0;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.brandMark {
+  align-items: center;
+  background: var(--ink);
+  border-radius: 9px;
+  color: var(--paper);
+  display: inline-flex;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 800;
+  height: 38px;
+  justify-content: center;
+  letter-spacing: 0.08em;
+  width: 38px;
+}
+
+.brandName {
+  display: block;
+}
+
+.brand strong,
+.brand small {
+  display: block;
+}
+
+.brand strong {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  letter-spacing: 0.01em;
+}
+
+.brand small {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.navigation {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.navLink,
+.activeLink {
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  padding: 9px 14px;
+  text-decoration: none;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.navLink:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.activeLink {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Settings icon button (desktop: top-right icon, mobile: 6th nav item) */
+.settingsLink {
+  align-items: center;
+  border-radius: 8px;
+  color: var(--muted);
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 9px 10px;
+  text-decoration: none;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
+}
+
+.settingsLink:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.settingsLinkActive {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Hide the "设置" text label on desktop — icon-only */
+.settingsLabel {
+  display: none;
+}
+
+/* Feature Header & Exit Button (Immersive Subpage Mode) */
+.featureHeader {
+  justify-content: space-between;
+}
+
+.featureHeaderLeft {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+}
+
+.exitButton {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  display: inline-flex;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  gap: 6px;
+  padding: 7px 16px;
+  text-decoration: none;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.exitButton:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  transform: translateX(-1px);
+}
+
+.exitButton svg {
+  flex-shrink: 0;
+}
+
+.featureDivider {
+  background: var(--line);
+  height: 18px;
+  width: 1px;
+}
+
+.featureTitleText {
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.featureHeaderRight {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.homeLinkMini {
+  align-items: center;
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.brandMarkSmall {
+  align-items: center;
+  background: var(--ink);
+  border-radius: 7px;
+  color: var(--paper);
+  display: inline-flex;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 800;
+  height: 28px;
+  justify-content: center;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+  transition: opacity 160ms ease;
+  width: 28px;
+}
+
+.homeLinkMini:hover .brandMarkSmall {
+  opacity: 1;
+}
+
+.main {
+  margin: 0 auto;
+  max-width: 1540px;
+  padding: 48px 4vw 80px;
+}
+
+@media (max-width: 760px) {
+  .app {
+    min-height: 100dvh;
+  }
+
+  .header {
+    height: 62px;
+    padding: 0 18px;
+  }
+
+  .brandMark {
+    border-radius: 8px;
+    height: 34px;
+    width: 34px;
+  }
+
+  /* Hide the brand name text on mobile to save space */
+  .brandName {
+    display: none;
+  }
+
+  .navigation {
+    backdrop-filter: blur(18px);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border-top: 1px solid var(--line);
+    bottom: 0;
+    display: grid;
+    gap: 4px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    left: 0;
+    padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    position: fixed;
+    right: 0;
+    z-index: 80;
+  }
+
+  .navLink,
+  .activeLink {
+    border-radius: 8px;
+    font-size: 11px;
+    min-height: 44px;
+    padding: 13px 2px;
+    text-align: center;
+  }
+
+  /* On mobile, settings button joins the bottom nav as a 6th item */
+  .settingsLink {
+    backdrop-filter: blur(18px);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border-radius: 8px;
+    border-top: 1px solid var(--line);
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    font-size: 11px;
+    gap: 2px;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 2px calc(8px + env(safe-area-inset-bottom));
+    position: fixed;
+    right: 4px;
+    text-align: center;
+    width: calc(16.666% - 4px);
+    z-index: 80;
+  }
+
+  .settingsLinkActive {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .settingsLabel {
+    display: block;
+    font-size: 11px;
+  }
+
+  .navigation {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding-right: calc(16.666% + 4px);
+  }
+
+  .main {
+    padding: 26px 18px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .mainImmersive {
+    padding: 20px 18px calc(32px + env(safe-area-inset-bottom));
+  }
+}
+

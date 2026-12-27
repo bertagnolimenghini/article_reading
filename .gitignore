@@ -1,0 +1,52 @@
+# Environment and secrets (never commit keys or keystores)
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem
+*.key
+local.properties
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build, test, and generated outputs
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+.next/
+.vite/
+output/
+outputs/
+
+# Local databases and temporary user data
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+data/raw/
+data/processed/
+data/article-reading-sync.json
+
+# Logs and caches
+*.log
+.cache/
+.turbo/
+.eslintcache
+
+# Editors and operating systems
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+~$*

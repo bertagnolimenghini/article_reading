@@ -1,0 +1,424 @@
+.libraryToolbar {
+  align-items: end;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.searchField {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  width: min(48vw, 520px);
+}
+
+.libraryStats {
+  align-items: baseline;
+  color: var(--muted);
+  display: flex;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.libraryStats strong {
+  color: var(--ink);
+  font-family: var(--font-reading);
+  font-size: 22px;
+  margin-left: 14px;
+}
+
+.articleGrid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.articleCard {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+  padding: 24px;
+  transition:
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.articleCard:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+
+.cardTopline {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  font-size: 12px;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.languageBadge {
+  background: var(--paper-deep);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-weight: 750;
+  padding: 5px 9px;
+}
+
+.articleTitle {
+  color: var(--ink);
+  font-family: var(--font-reading);
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.articleTitle:hover {
+  color: var(--accent);
+}
+
+.articleExcerpt {
+  color: var(--muted);
+  flex: 1;
+  font-family: var(--font-reading);
+  font-size: 15px;
+  line-height: 1.75;
+  margin: 16px 0 22px;
+}
+
+.cardFooter {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  display: flex;
+  font-size: 12px;
+  justify-content: space-between;
+  padding-top: 16px;
+}
+
+.cardActions {
+  display: flex;
+  gap: 8px;
+}
+
+.cardActions :global(.button) {
+  font-size: 12px;
+  min-height: 36px;
+  padding: 7px 10px;
+}
+
+.importLayout {
+  align-items: start;
+  display: grid;
+  gap: 22px;
+  grid-template-columns: 320px minmax(0, 1fr);
+}
+
+.importPanel {
+  display: grid;
+  gap: 22px;
+  padding: 24px;
+  position: sticky;
+  top: 102px;
+}
+
+.importHint {
+  background: var(--paper-deep);
+  border-radius: 10px;
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+}
+
+.importHint strong {
+  font-size: 13px;
+}
+
+.importHint span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.pasteWorkspace {
+  min-height: 640px;
+  overflow: clip;
+}
+
+.pasteTargetShell {
+  min-height: 640px;
+  position: relative;
+}
+
+.pasteTarget {
+  cursor: text;
+  inset: 0;
+  min-height: 640px;
+  position: absolute;
+  z-index: 1;
+}
+
+.pastePrompt {
+  align-items: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  justify-content: center;
+  min-height: 640px;
+  padding: 48px;
+  pointer-events: none;
+  position: absolute;
+  text-align: center;
+}
+
+.pastePrompt strong {
+  color: var(--ink);
+  font-family: var(--font-reading);
+  font-size: 27px;
+  margin-bottom: 10px;
+}
+
+.pastePrompt p {
+  line-height: 1.7;
+  max-width: 520px;
+}
+
+.pastePrompt kbd {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 12px;
+  padding: 4px 7px;
+}
+
+.pasteGlyph {
+  align-items: center;
+  background: var(--accent-soft);
+  border-radius: 18px;
+  color: var(--accent);
+  display: inline-flex;
+  font-family: var(--font-reading);
+  font-size: 26px;
+  height: 72px;
+  justify-content: center;
+  margin-bottom: 22px;
+  width: 72px;
+}
+
+.previewWrap {
+  padding: 0 48px;
+}
+
+.previewHeader {
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  display: flex;
+  font-size: 12px;
+  justify-content: space-between;
+  padding: 16px 0;
+  position: sticky;
+  top: 76px;
+  z-index: 2;
+}
+
+.previewBody {
+  padding-bottom: 48px;
+  padding-top: 28px;
+}
+
+.previewBody :global(.reading-document) {
+  padding-top: 0;
+}
+
+.previewBody :global(.reading-document > *:first-child) {
+  margin-top: 0;
+}
+
+
+@media (max-width: 1120px) {
+  .articleGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .importLayout {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .previewWrap {
+    padding: 0 28px;
+  }
+}
+
+@media (max-width: 760px) {
+  .libraryToolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .searchField {
+    max-width: none;
+    width: 100%;
+  }
+
+  .libraryStats {
+    justify-content: flex-start;
+  }
+
+  .libraryStats strong:first-child {
+    margin-left: 0;
+  }
+
+  .articleCard {
+    min-height: 0;
+    padding: 20px;
+  }
+
+  .articleTitle {
+    font-size: 23px;
+  }
+
+  .cardFooter {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .cardActions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  .cardActions :global(.button) {
+    min-height: 44px;
+  }
+
+  .importLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .importPanel {
+    padding: 20px;
+    position: static;
+  }
+
+  .pasteWorkspace,
+  .pasteTarget,
+  .pasteTargetShell,
+  .pastePrompt {
+    min-height: 360px;
+  }
+
+  .pastePrompt {
+    padding: 32px 20px;
+  }
+
+  .pastePrompt strong {
+    font-size: 24px;
+  }
+
+  .previewWrap {
+    padding: 0 20px;
+  }
+
+  .previewHeader {
+    top: 62px;
+  }
+
+  .previewHeader :global(.button) {
+    min-height: 40px;
+    padding-inline: 10px;
+  }
+}
+
+.videoImport {
+  border-bottom: 1px solid var(--paper-deep);
+  display: grid;
+  gap: 12px;
+  padding-bottom: 20px;
+}
+
+.checkboxField {
+  align-items: flex-start;
+  cursor: pointer;
+  display: flex;
+  font-size: 13px;
+  gap: 8px;
+  line-height: 1.5;
+}
+
+.checkboxField input {
+  accent-color: var(--accent);
+  flex: none;
+  margin-top: 3px;
+}
+
+.checkboxField span {
+  display: grid;
+  gap: 2px;
+}
+
+.checkboxField small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.transcriptSummary {
+  background: var(--accent-soft);
+  border-radius: 10px;
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+}
+
+.transcriptSummary strong {
+  font-size: 13px;
+}
+
+.transcriptSummary > span {
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.correctionDetails {
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.correctionDetails summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.correctionDetails ul {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  margin: 8px 0 0;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 0;
+}
+
+.correctionDetails del {
+  color: var(--danger);
+}
+
+.correctionDetails ins {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}

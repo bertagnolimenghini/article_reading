@@ -1,0 +1,173 @@
+.card {
+  display: grid;
+  gap: 24px;
+  max-width: 760px;
+  padding: 28px;
+}
+
+.statusRow {
+  align-items: center;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+}
+
+.statusRow h2 {
+  font-family: var(--font-reading);
+  font-size: 28px;
+  margin: 0;
+}
+
+.configured,
+.notConfigured {
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 750;
+  padding: 8px 12px;
+}
+
+.configured {
+  background: #edf8ef;
+  color: #276638;
+}
+
+.notConfigured {
+  background: #fff6dd;
+  color: #725419;
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--paper-deep);
+  margin: 4px 0;
+}
+
+.sectionHeader h3 {
+  font-family: var(--font-reading);
+  font-size: 20px;
+  margin: 4px 0 0;
+}
+
+.twoCol {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fieldHint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 4px 0 0;
+}
+
+.advancedBlock {
+  display: grid;
+  gap: 10px;
+}
+
+.linkToggle {
+  background: none;
+  border: 0;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  justify-self: start;
+  padding: 0;
+}
+
+.linkToggle:hover {
+  color: var(--ink);
+}
+
+.textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  min-height: 62px;
+  resize: vertical;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.success {
+  background: #edf8ef;
+  border: 1px solid #aad2b2;
+  border-radius: 12px;
+  color: #276638;
+  margin-bottom: 20px;
+  max-width: 760px;
+  padding: 14px 16px;
+}
+
+.notice {
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+  margin-top: 28px;
+  max-width: 760px;
+  padding: 4px 0 4px 18px;
+}
+
+.notice strong {
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.notice p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 6px 0 0;
+}
+
+.syncCard {
+  margin-top: 24px;
+  max-width: 760px;
+  padding: 24px 28px;
+}
+
+.syncCard h2 {
+  font-family: var(--font-reading);
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.syncCard p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 0;
+}
+
+.syncCardAction {
+  margin-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .card,
+  .syncCard {
+    padding: 20px;
+  }
+
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .statusRow {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .actions :global(.button) {
+    width: 100%;
+  }
+}
