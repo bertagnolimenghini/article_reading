@@ -16,6 +16,17 @@
 | M7 Android App 与本地存储 | 进行中 | 剪贴板历史兜底、本地 IndexedDB、铺满黑底的白色 AR 图标和 1.2 Debug APK 构建已通过，等待实机覆盖安装与重启检查 |
 | M8 PDF 阅读副本 | 进行中 | Web 预览、浏览器 PDF、完整批注、自动测试和 PDF 视觉检查通过；等待 Android 系统打印设备检查 |
 
+## 2026-12-27：v1.0.0 Android APK 交付、跨平台自编译与开源主页展示验收
+
+- 范围：`android/gradle.properties`、`android/app/build.gradle`、`android/gradlew`、`.gitattributes`、`package.json`、`scripts/build-android-apk.mjs`、`README.md`、`docs/assets/preview-*.png` 及 GitHub Release `v1.0.0` 资产与仓库元数据。
+- 自动测试与安全证据：
+  - `node scripts/check-secrets.mjs --include-dist`：通过，0 密钥 0 个人同步文件。
+  - `tsc -b`：0 错误；`vitest run`：25 个测试套件，225/225 项全部通过；`vite build --mode web` 与 `vite build --mode android` 全部成功。
+  - APK 证据：`article-reading-v1.0.0-android.apk` 大小 4,556,906 字节，SHA-256 `EC6E59F777FE33B5C6479071D7DA45AD5E237451D70F3C3EC76DC1CDC5CBF6CE`；`aapt2` 确认 `com.tiko.articlereading`、`versionCode 4 / versionName 1.0.0`、`minSdkVersion 24`、`targetSdkVersion 36`；`apksigner` 确认 APK Signature Scheme v2 签名有效；解压全量扫描 455 个内部文件确认 0 密钥、0 个人账户硬编码且包含最新 YouTube/Vimeo/OpenCode/GitHub 同步构建产物。
+  - 界面预览图证据：6 张截图（`docs/assets/preview-*.png`）均使用纯合成示例英文/中文文本截取并逐张视觉核查，无私人数据与截断瑕疵。
+- 遗留项：Android 实机覆盖安装与系统打印验收仍待在真实设备执行。
+- 结论：通过。
+
 ## 2026-12-27：自定义 GitHub 同步仓库地址与历史记录清空验收
 
 - 范围：`parseGithubRepoAddress`、`GithubSyncService.clearConfig`、`DataPage` 仓库网址解析与引导、清除 `data/article-reading-sync.json` 与孤儿分支历史重置。

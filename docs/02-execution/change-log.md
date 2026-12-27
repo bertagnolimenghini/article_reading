@@ -2,6 +2,15 @@
 
 本文件记录需求、技术和推进计划的重要变化。最新条目在前。
 
+## 2026-12-27：v1.0.0 Android APK 编译发布、双端配置指引与主页视觉展示
+
+- 状态：全量检查、单元测试、APK 编译签名扫描与 Release 交付通过（`check:secrets` 0 命中；APK 455 文件 0 密钥；`tsc -b` 0 错误；25 个 Vitest 套件、225/225 项通过；Web 与 Android 构建通过）
+- 影响：`android/gradle.properties`、`android/app/build.gradle`、`android/gradlew`、`.gitattributes`、`package.json`、`scripts/build-android-apk.mjs`、`README.md`、`docs/assets/preview-*.png`
+- 关键改进：
+  1. 修复开源自编译阻塞：移除 `android/gradle.properties` 本地 JDK 硬编码，修正 `android/gradlew` 为 LF 换行与可执行权限，新增跨平台 `scripts/build-android-apk.mjs` 并兼容 `corepack pnpm`。
+  2. 升级 Android 版本号至 `versionCode 4 / versionName 1.0.0`（保留 `com.tiko.articlereading` 支持覆盖升级），编译并上传 `article-reading-v1.0.0-android.apk` 与 `SHA256SUMS.txt` 至 GitHub Release `v1.0.0`。
+  3. 新增 6 张纯合成示例界面的桌面/移动端预览截图，完善 `README.md` 双端下载/编译/配置指引，并优化 GitHub 仓库简介与 20 个中英文 Topics。
+
 ## 2026-12-27：自定义 GitHub 同步仓库地址与清空历史记录 (v0.7.1)
 
 - 状态：全量测试、构建与安全检查通过（`check:secrets` 0 命中；25 个 Vitest 套件、225/225 项通过；Playwright E2E 19 通过 / 2 跳过；Web/Android 双构建与 Capacitor 同步成功）

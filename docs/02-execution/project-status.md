@@ -1,13 +1,20 @@
 # 项目状态与接续说明
 
-- 状态：开源公开版最终整理完成——支持在“数据备份”页直接粘贴个人 GitHub 私有仓库网址（自动解析 Owner/Repo/Branch）并一键清除本地配置；作者个人阅读同步数据已备份并从公开仓库与 Git 提交历史彻底清除；TypeScript 0 错误，Vitest 25 套件 225/225 项通过，Playwright E2E 19 通过 / 2 跳过，Web/Android 双构建与 Capacitor 同步通过，全仓与历史 0 密钥 0 个人数据
-- 当前版本：0.7.1
+- 状态：v1.0.0 开源发布与交付完成——已清理 Android 跨平台自编译配置（移除本地硬编码 JDK 路径、修复 `android/gradlew` 换行符与可执行权限、新增跨平台构建脚本），编译并校验全新 v1.0.0 Android Debug APK（`versionCode 4 / versionName 1.0.0`，4,556,906 字节，0 密钥 0 个人数据，已上传至 GitHub Release `v1.0.0`）；`README.md` 已补充 6 张桌面与移动端实机预览图及双端下载/编译/配置指引；GitHub 仓库简介与 20 个中英文 Topics 已完成搜索优化
+- 当前版本：1.0.0
 - 更新时间：2026-12-27（Asia/Shanghai）
 - 当前阶段：
-  1. **支持用户自由绑定自己的 GitHub 私有仓库同步**：`parseGithubRepoAddress` 自动解析 `https://github.com/user/repo`、`.git`、`/tree/branch`、`git@github.com:user/repo.git` 与 `user/repo`；`DataPage` 未配置时默认展开并展示 3 步私有仓库配置说明，支持随时清除本机保存的仓库地址与 Token。
-  2. **彻底清除个人数据与历史提交**：在本地安全备份原同步文件后，移除 `data/article-reading-sync.json` 并将其加入 `.gitignore` 与 `scripts/check-secrets.mjs` 黑名单；以干净单次初始提交重建 `main` 并强推远端，确保公开仓库与提交历史不含任何个人文章或密钥。
-  3. **质量保证**：`check:secrets`（含 `--include-dist`）0 命中；`tsc -b` 与 `tsc --noUnusedLocals` 0 错误；Vitest 25 套件 225/225 通过；Playwright 19 通过 / 2 跳过；Web/Android 构建与 Capacitor 同步成功。
-- 当前结论：所有检查逐项通过，仓库已具备直接公开开源条件。
+  1. **Android APK 直接下载与跨平台自编译**：移除 `android/gradle.properties` 中本机硬编码路径，添加 `.gitattributes` 与 `scripts/build-android-apk.mjs`，确保 Windows/macOS/Linux 均可直接运行 `pnpm android:apk`（兼容 `corepack pnpm`）；全新编译并校验 APK 后作为 Release Assets 上传至 `v1.0.0`（含 `SHA256SUMS.txt`）。
+  2. **产品界面展示与双端使用指引**：使用纯合成示例文稿截取 4 张桌面端（文章库、多源导入、精读高亮、艾宾浩斯复习）与 2 张 Android 移动端界面预览图（`docs/assets/preview-*.png`），并生成 1280×640 GitHub Social Preview 封面图供仓库设置上传；`README.md` 提供完整的移动端下载/自编译与电脑端运行/配置指引。
+  3. **质量保证**：`check:secrets`（含 `--include-dist`）0 命中；APK 455 个内部文件全量扫描 0 密钥 0 个人数据；`tsc -b` 0 错误；Vitest 25 套件 225/225 通过；Web 与 Android 双模式构建成功。
+- 当前结论：所有检查逐项通过，v1.0.0 代码与 Android APK 已在 GitHub 公开交付。
+
+## 0.0 2026-12-27 v1.0.0 Android APK 编译发布、双端配置指引与主页视觉展示 (v1.0.0)
+
+- 核心变更：
+  1. **跨平台 Android 自编译修复**：移除 `android/gradle.properties` 本机 `org.gradle.java.home` 硬编码；升级 `android/app/build.gradle` 至 `versionCode 4 / versionName 1.0.0`（保留 `applicationId "com.tiko.articlereading"`）；修复 `android/gradlew` 为 LF 与 `100755` 权限并新增 `.gitattributes`；新增 `scripts/build-android-apk.mjs` 并调整 `package.json` 脚本兼容 `corepack pnpm`。
+  2. **v1.0.0 APK 编译与 Release 发布**：使用 Temurin JDK 21 与 Android SDK 36 编译干净 Debug APK（4,556,906 字节，SHA-256 `EC6E59F777FE33B5C6479071D7DA45AD5E237451D70F3C3EC76DC1CDC5CBF6CE`，APK Signature Scheme v2 验证通过，全量扫描 0 密钥 0 个人数据），上传至 GitHub Release `v1.0.0`（附 `SHA256SUMS.txt`）。
+  3. **开源主页与搜索曝光优化**：新增 6 张纯合成示例界面截图（`docs/assets/preview-*.png`）并在 `README.md` 完整呈现桌面/移动端样式与双端下载/编译/AI/同步配置指引；优化 GitHub 仓库中英文简介与 20 个高相关 Topics，生成 1280×640 Social Preview 封面图供手动上传。
 
 ## 0.0 2026-12-27 自定义 GitHub 同步仓库地址与历史记录清空 (v0.7.1)
 
