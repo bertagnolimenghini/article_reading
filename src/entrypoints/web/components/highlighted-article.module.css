@@ -2,31 +2,54 @@
   align-items: center;
   background: #18211f;
   border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: 0 14px 34px rgb(20 25 23 / 28%);
   display: flex;
-  gap: 5px;
+  gap: 6px;
   padding: 7px;
   position: fixed;
   transform: translate(-50%, -100%);
   z-index: 100;
 }
 
+.floatingMenuBelow {
+  transform: translate(-50%, 0);
+}
+
+/* 手机与平板触控交互时统一固定在底部居中，彻底避开系统选择菜单与拖拽手柄 */
+.floatingMenuDocked {
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  max-width: min(460px, calc(100vw - 24px));
+  overflow-x: auto;
+  padding: 8px;
+  top: auto;
+  transform: translateX(-50%);
+}
+
+.floatingMenuDocked .kindButton,
+.floatingMenuDocked .deleteButton,
+.floatingMenuDocked .closeButton {
+  flex: 1 0 auto;
+  min-height: 40px;
+  padding: 8px 14px;
+}
+
 .kindButton,
 .deleteButton,
 .closeButton {
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 750;
-  min-height: 31px;
-  padding: 6px 9px;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 32px;
+  padding: 6px 11px;
 }
 
 .kindButton {
   color: #18211f;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .kindButton:hover,
@@ -35,7 +58,7 @@
 }
 
 .kindButtonActive {
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 72%);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 76%);
 }
 
 .kind_word {
@@ -62,9 +85,47 @@
 .closeButton {
   background: transparent;
   color: #cfd5d2;
-  font-size: 17px;
+  font-size: 18px;
   padding-left: 8px;
   padding-right: 8px;
+}
+
+.editToolbar {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  position: sticky;
+  top: 84px;
+  z-index: 20;
+}
+
+.editStatus {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.editToolbarActions {
+  display: flex;
+  gap: 8px;
+}
+
+.editToolbarActions :global(.button) {
+  min-height: 34px;
+  padding: 5px 12px;
+}
+
+.editableSurface :global(.reading-document) {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--focus) 32%, transparent);
+  padding: 16px 18px 48px;
 }
 
 .srOnly {
@@ -79,7 +140,7 @@
 
 @media (max-width: 760px) {
   .floatingMenu {
-    bottom: calc(78px + env(safe-area-inset-bottom));
+    bottom: calc(20px + env(safe-area-inset-bottom));
     left: 12px !important;
     max-width: calc(100vw - 24px);
     overflow-x: auto;
@@ -93,5 +154,9 @@
   .closeButton {
     flex: 1 0 auto;
     min-height: 40px;
+  }
+
+  .editToolbar {
+    top: 68px;
   }
 }

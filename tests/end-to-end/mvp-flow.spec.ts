@@ -960,3 +960,53 @@ test("通过 YouTube 链接抓取自动字幕、AI 纠错并保存阅读", async
     }),
   ).toBeVisible();
 });
+
+test("支持键盘修改正文并保留未改动的高亮，取消选区后高亮工具栏自动消失", async ({
+  page,
+}) => {
+  await pasteArticle(page, {
+    expectedLanguage: "en",
+    html: "<p>First line stays here.</p><p>Curiosity grows with careful reading.</p>",
+    text: "First line stays here.\nCuriosity grows with careful reading.",
+    title: "Editable Reader Test",
+  });
+
+  // 1. 选词弹出高亮选择卡后，点击空白处使选区消失，选择卡立即收起
+  await selectArticleText(page, "First");
+  const createToolbar = page.getByRole("toolbar", { name: "创建高亮" });
+  await expect(createToolbar).toBeVisible();
+
+  await page.evaluate(() => {
+    window.getSelection()?.removeAllRanges();
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  await expect(createToolbar).toBeHidden();
+
+  // 2. 创建第二段中的高亮
+  await createHighlight(page, "Curiosity", "单词");
+  await expectHighlightCount(page, 1);
+
+  // 3. 点击“编辑正文”进入键盘编辑模式，在首段插入新内容并保存
+  await page.getByRole("button", { name: "编辑正文" }).click();
+  await expect(page.locator(ARTICLE_DOCUMENT)).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  await page.locator(`${ARTICLE_DOCUMENT} p`).first().click();
+  await page.keyboard.press("Home");
+  await page.keyboard.type("Updated ");
+  await page.getByRole("button", { name: "保存正文" }).click();
+
+  await expect(page.locator(ARTICLE_DOCUMENT)).toHaveAttribute(
+    "contenteditable",
+    "false",
+  );
+  await expect(page.locator(ARTICLE_DOCUMENT)).toContainText("Updated First line");
+  // 未改动的高亮自动重映射后依然有效
+  await expectHighlightCount(page, 1);
+
+  // 刷新后编辑后的正文与重映射高亮仍持久存在
+  await page.reload();
+  await expect(page.locator(ARTICLE_DOCUMENT)).toContainText("Updated First line");
+  await expectHighlightCount(page, 1);
+});

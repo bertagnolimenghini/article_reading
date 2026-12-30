@@ -96,6 +96,20 @@ export interface ArticleMetadataInput {
   language: ArticleLanguage;
 }
 
+export interface HighlightReanchorUpdate {
+  id: string;
+  from: number;
+  to: number;
+  prefixText: string;
+  suffixText: string;
+}
+
+export interface ArticleContentUpdateInput {
+  contentJson: JSONContent;
+  plainText: string;
+  highlightUpdates?: HighlightReanchorUpdate[];
+}
+
 export interface NewHighlightInput {
   id: string;
   articleId: string;

@@ -2,6 +2,16 @@
 
 本文件记录需求、技术和推进计划的重要变化。最新条目在前。
 
+## 2026-12-30：v1.1.0 正文键盘编辑、OpenCode 修复、平板高亮交互修复与 UI 精简
+
+- 状态：全量检查、单元/集成/E2E 测试、APK 编译签名扫描与 Release 交付通过（`check:secrets --include-dist` 0 命中；APK 455 文件 0 密钥；`tsc -b` 0 错误；27 个 Vitest 套件、232/232 项通过；Playwright 22 通过 / 2 跳过；Web 与 Android 构建通过）
+- 影响：`src/integrations/security/ai-config-store.ts`、`src/integrations/ai/deepseek-translator.ts`、`vite.config.ts`、`src/shared/domain.ts`、`src/shared/ports/reading-store.ts`、`src/modules/highlights/remap.ts`、`src/integrations/storage/dexie-reading-store.ts`、`src/integrations/native/selection-menu.ts`、`src/entrypoints/web/components/{article-preview,highlighted-article,highlight-note-editor}*`、`src/entrypoints/web/pages/{article-reader,new-article,articles,settings,data,highlights,calendar,review}*`、`android/app/src/main/java/com/tiko/articlereading/{ReaderCapacitorWebView,SelectionMenuPlugin,MainActivity}.java`、`android/app/src/main/res/layout/capacitor_bridge_layout_main.xml`、`android/app/build.gradle`、`package.json`、`README.md`
+- 关键改进：
+  1. **文章正文键盘编辑与高亮重映射**：导入页支持键盘直接输入与预览区直接编辑；阅读页新增“编辑正文”模式与 `Ctrl/Cmd+S` 保存，通过原子事务更新正文、递增版本号并重映射未改动的高亮位置。
+  2. **修复 OpenCode Go/Zen 接口**：更新官方 OpenAI 兼容入口（`/inference/go/openai/v1`、`/inference/openai/v1`）并自动迁移旧地址；自动附带持久化 `x-opencode-session` 请求头与客户端 User-Agent；默认切换至 `glm-5.3-flash`；移除 `testConnection` 的 `max_tokens: 8` 截断并透出 401/403 具体原因。
+  3. **平板系统选择菜单遮挡与选区消失不收起修复**：Android 原生 `ReaderCapacitorWebView` 在只读阅读模式下隐藏系统浮动复制/分享菜单且保留选区拖拽手柄；触控模式下高亮工具栏停靠底部居中；选区折叠或点击空白区后立即隐藏高亮选择卡。
+  4. **全局 UI 精简与 v1.1.0 APK 发布**：合并设置页为单表单，去除各页面冗杂小字与多层卡片微控件；升级至 `versionCode 5 / versionName 1.1.0` 并发布 APK 至 GitHub Release `v1.1.0`。
+
 ## 2026-12-27：v1.0.0 Android APK 编译发布、双端配置指引与主页视觉展示
 
 - 状态：全量检查、单元测试、APK 编译签名扫描与 Release 交付通过（`check:secrets` 0 命中；APK 455 文件 0 密钥；`tsc -b` 0 错误；25 个 Vitest 套件、225/225 项通过；Web 与 Android 构建通过）

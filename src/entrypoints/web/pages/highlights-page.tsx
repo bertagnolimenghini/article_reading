@@ -137,7 +137,6 @@ export function HighlightsPage() {
       <header className="page-heading">
         <div>
           <h1>高亮总览</h1>
-          <p>汇总所有已读文章中的标注与批注，支持按高亮类型快速筛选与编辑。</p>
         </div>
       </header>
 
@@ -183,12 +182,11 @@ export function HighlightsPage() {
 
       {!loading && groups.length === 0 ? (
         <div className="empty-state">
-          <p className="eyebrow">暂无高亮</p>
           <h2>{filter === "all" ? "还没有高亮" : "这个分类暂时为空"}</h2>
           <p>
             {filter === "all"
-              ? "打开一篇文章，选择文字并确认高亮类型。"
-              : "切换到其他分类，或者继续阅读并增加新的高亮。"}
+              ? "打开文章划选文字即可添加高亮。"
+              : "切换其他分类或继续阅读。"}
           </p>
           <Link className="button button--primary" to="/articles">
             选择文章

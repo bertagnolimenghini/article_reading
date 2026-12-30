@@ -1,6 +1,7 @@
 import type {
   AppSetting,
   Article,
+  ArticleContentUpdateInput,
   ArticleMetadataInput,
   BackupFile,
   CheckInRecord,
@@ -266,6 +267,80 @@ export class DexieReadingStore implements ReadingStore {
         });
         await this.database.articles.put(updated);
         return updated;
+      },
+    );
+  }
+
+  async updateArticleContent(
+    id: string,
+    input: ArticleContentUpdateInput,
+  ): Promise<Article> {
+    return this.database.transaction(
+      "rw",
+      [this.database.articles, this.database.highlights],
+      async () => {
+        const article = await this.database.articles.get(id);
+        if (!article) {
+          throw new StoredEntityNotFoundError("article", id);
+        }
+
+        const now = this.now();
+        const nextContentVersion = article.contentVersion + 1;
+        const updatedArticle = validateArticleValue({
+          ...article,
+          contentJson: input.contentJson,
+          plainText: input.plainText,
+          contentVersion: nextContentVersion,
+          updatedAt: getMonotonicTimestamp(article.updatedAt, now),
+        });
+
+        await this.database.articles.put(updatedArticle);
+
+        const updates = input.highlightUpdates ?? [];
+        if (updates.length > 0) {
+          const existingHighlights = await this.database.highlights
+            .where("articleId")
+            .equals(id)
+            .toArray();
+          const existingById = new Map(
+            existingHighlights.map((item) => [item.id, item]),
+          );
+          const validatedUpdates: Highlight[] = [];
+
+          for (const patch of updates) {
+            const current = existingById.get(patch.id);
+            if (!current) {
+              continue;
+            }
+
+            const candidate = validateHighlightValue({
+              ...current,
+              from: patch.from,
+              to: patch.to,
+              prefixText: patch.prefixText,
+              suffixText: patch.suffixText,
+              articleContentVersion: nextContentVersion,
+              updatedAt: getMonotonicTimestamp(current.updatedAt, now),
+            });
+
+            assertHighlightPositionInDocument(candidate, updatedArticle);
+            const conflict = validatedUpdates.find(
+              (accepted) =>
+                candidate.from < accepted.to && candidate.to > accepted.from,
+            );
+            if (conflict) {
+              throw new HighlightConflictError(conflict.id);
+            }
+
+            validatedUpdates.push(candidate);
+          }
+
+          if (validatedUpdates.length > 0) {
+            await this.database.highlights.bulkPut(validatedUpdates);
+          }
+        }
+
+        return updatedArticle;
       },
     );
   }

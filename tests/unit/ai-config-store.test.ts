@@ -5,8 +5,10 @@ import {
   AI_PROVIDER_PRESETS,
   DEFAULT_AI_CONFIG,
   formatExtraHeadersText,
+  getOrCreateOpenCodeSessionId,
   LocalAiConfigStore,
   normalizeAiBaseUrl,
+  OPENCODE_SESSION_STORAGE_KEY,
   parseExtraHeadersText,
   resolveChatCompletionsUrl,
 } from "../../src/integrations/security/ai-config-store";
@@ -16,28 +18,43 @@ describe("多服务商 AI 接口配置（AiConfigStore）", () => {
     localStorage.clear();
   });
 
-  it("默认使用 DeepSeek，并包含 OpenCode Go 等常见 OpenAI 兼容预设", () => {
+  it("默认使用 DeepSeek，并使用 OpenCode 官方 /inference/ OpenAI 兼容入口", () => {
     const store = new LocalAiConfigStore();
     expect(store.getConfig()).toEqual(DEFAULT_AI_CONFIG);
-    expect(AI_PROVIDER_PRESETS.some((p) => p.id === "deepseek")).toBe(true);
-    expect(AI_PROVIDER_PRESETS.some((p) => p.id === "opencode-go")).toBe(true);
-    expect(AI_PROVIDER_PRESETS.some((p) => p.id === "opencode-zen")).toBe(true);
+    const goPreset = AI_PROVIDER_PRESETS.find((p) => p.id === "opencode-go");
+    const zenPreset = AI_PROVIDER_PRESETS.find((p) => p.id === "opencode-zen");
+    expect(goPreset?.baseUrl).toBe("https://opencode.ai/inference/go/openai/v1");
+    expect(goPreset?.defaultModel).toBe("glm-5.3-flash");
+    expect(zenPreset?.baseUrl).toBe("https://opencode.ai/inference/openai/v1");
     expect(AI_PROVIDER_PRESETS.some((p) => p.id === "custom")).toBe(true);
   });
 
-  it("智能拼接 /chat/completions 且不重复追加", () => {
+  it("智能拼接 /chat/completions 并自动迁移 OpenCode 旧版/简写路径", () => {
     expect(resolveChatCompletionsUrl("https://api.deepseek.com")).toBe(
       "https://api.deepseek.com/chat/completions",
     );
     expect(resolveChatCompletionsUrl("https://opencode.ai/zen/go/v1/")).toBe(
-      "https://opencode.ai/zen/go/v1/chat/completions",
+      "https://opencode.ai/inference/go/openai/v1/chat/completions",
+    );
+    expect(resolveChatCompletionsUrl("https://opencode.ai/inference/go")).toBe(
+      "https://opencode.ai/inference/go/openai/v1/chat/completions",
     );
     expect(
       resolveChatCompletionsUrl("https://opencode.ai/zen/go/v1/chat/completions"),
-    ).toBe("https://opencode.ai/zen/go/v1/chat/completions");
+    ).toBe("https://opencode.ai/inference/go/openai/v1/chat/completions");
+    expect(resolveChatCompletionsUrl("https://opencode.ai/zen/v1")).toBe(
+      "https://opencode.ai/inference/openai/v1/chat/completions",
+    );
     expect(resolveChatCompletionsUrl("http://127.0.0.1:11434/v1")).toBe(
       "http://127.0.0.1:11434/v1/chat/completions",
     );
+  });
+
+  it("自动生成并持久化稳定的 OpenCode 会话标识", () => {
+    const first = getOrCreateOpenCodeSessionId();
+    expect(first).toMatch(/^ses_[A-Za-z0-9_-]{8,64}$/u);
+    expect(localStorage.getItem(OPENCODE_SESSION_STORAGE_KEY)).toBe(first);
+    expect(getOrCreateOpenCodeSessionId()).toBe(first);
   });
 
   it("拒绝不安全的远端 http 或非网址协议", () => {
@@ -75,14 +92,14 @@ describe("多服务商 AI 接口配置（AiConfigStore）", () => {
     const saved = store.saveConfig({
       providerId: "opencode-go",
       baseUrl: "https://opencode.ai/zen/go/v1/",
-      model: "deepseek-v4.1-flash",
+      model: "glm-5.3-flash",
       extraHeaders: { "x-opencode-session": "my-session-01" },
     });
 
     expect(saved).toEqual({
       providerId: "opencode-go",
-      baseUrl: "https://opencode.ai/zen/go/v1",
-      model: "deepseek-v4.1-flash",
+      baseUrl: "https://opencode.ai/inference/go/openai/v1",
+      model: "glm-5.3-flash",
       extraHeaders: { "x-opencode-session": "my-session-01" },
     });
     expect(localStorage.getItem(AI_CONFIG_STORAGE_KEY)).toContain("opencode-go");

@@ -6,6 +6,7 @@ import type {
 } from "../../shared/ports/ai-config-store";
 
 export const AI_CONFIG_STORAGE_KEY = "article_reading_ai_provider_config";
+export const OPENCODE_SESSION_STORAGE_KEY = "article_reading_opencode_session_id";
 
 export const AI_PROVIDER_PRESETS: readonly AiProviderPreset[] = [
   {
@@ -14,31 +15,31 @@ export const AI_PROVIDER_PRESETS: readonly AiProviderPreset[] = [
     baseUrl: "https://api.deepseek.com",
     defaultModel: "deepseek-v4-flash",
     suggestedModels: ["deepseek-v4-flash", "deepseek-chat", "deepseek-reasoner"],
-    note: "默认推荐。兼容官方 API 密钥，响应稳定且成本低。",
+    note: "默认推荐，填写官方密钥即可使用。",
   },
   {
     id: "opencode-go",
     name: "OpenCode Go 套餐",
-    baseUrl: "https://opencode.ai/zen/go/v1",
-    defaultModel: "deepseek-v4.1-flash",
+    baseUrl: "https://opencode.ai/inference/go/openai/v1",
+    defaultModel: "glm-5.3-flash",
     suggestedModels: [
-      "deepseek-v4.1-flash",
-      "deepseek-v4-pro",
-      "glm-5.3",
       "glm-5.3-flash",
-      "kimi-k3",
+      "deepseek-v4.1-flash",
+      "kimi-k3.2-flash",
       "minimax-m3.1-flash",
+      "glm-5.3",
+      "deepseek-v4-pro",
+      "kimi-k3",
     ],
-    note: "OpenCode Go 网关要求在“自定义请求头”中提供 x-opencode-session 会话标识；请注意遵循 OpenCode Go 官方使用范围说明（通用按量计费可使用 OpenCode Zen）。",
-    suggestExtraHeaders: true,
+    note: "自动附带会话标识；若用 DeepSeek 模型报错，请在 OpenCode Console › Privacy 开启 Global 区域。",
   },
   {
     id: "opencode-zen",
     name: "OpenCode Zen",
-    baseUrl: "https://opencode.ai/zen/v1",
-    defaultModel: "deepseek-v4.1-flash",
-    suggestedModels: ["deepseek-v4.1-flash", "glm-5.3", "kimi-k3"],
-    note: "OpenCode 通用按量计费 OpenAI 兼容网关。",
+    baseUrl: "https://opencode.ai/inference/openai/v1",
+    defaultModel: "glm-5.3-flash",
+    suggestedModels: ["glm-5.3-flash", "deepseek-v4.1-flash", "glm-5.3", "kimi-k3"],
+    note: "OpenCode 按量计费接口。",
   },
   {
     id: "siliconflow",
@@ -119,10 +120,60 @@ export const DEFAULT_AI_CONFIG: AiProviderConfig = {
   extraHeaders: {},
 };
 
+const OPENCODE_LEGACY_PATH_MAP: Readonly<Record<string, string>> = {
+  "/zen/go": "/inference/go/openai/v1",
+  "/zen/go/v1": "/inference/go/openai/v1",
+  "/zen/go/v1/chat/completions": "/inference/go/openai/v1/chat/completions",
+  "/inference/go": "/inference/go/openai/v1",
+  "/inference/go/v1": "/inference/go/openai/v1",
+  "/zen": "/inference/openai/v1",
+  "/zen/v1": "/inference/openai/v1",
+  "/zen/v1/chat/completions": "/inference/openai/v1/chat/completions",
+  "/inference": "/inference/openai/v1",
+  "/inference/v1": "/inference/openai/v1",
+};
+
+let fallbackOpenCodeSessionId: string | null = null;
+
+/**
+ * 为 OpenCode 推理网关生成并持久化本机稳定的会话标识（`ses_...`），
+ * 避免因缺少 `x-opencode-session` 请求头返回 400 MissingSessionID。
+ */
+export function getOrCreateOpenCodeSessionId(): string {
+  try {
+    const existing = globalThis.localStorage?.getItem(OPENCODE_SESSION_STORAGE_KEY)?.trim();
+    if (existing && /^ses_[A-Za-z0-9_-]{8,64}$/u.test(existing)) {
+      return existing;
+    }
+  } catch {
+    // 忽略存储读取失败
+  }
+
+  if (fallbackOpenCodeSessionId) {
+    return fallbackOpenCodeSessionId;
+  }
+
+  const rawId =
+    typeof globalThis.crypto?.randomUUID === "function"
+      ? globalThis.crypto.randomUUID().replace(/-/gu, "")
+      : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+  const sessionId = `ses_${rawId}`;
+  fallbackOpenCodeSessionId = sessionId;
+
+  try {
+    globalThis.localStorage?.setItem(OPENCODE_SESSION_STORAGE_KEY, sessionId);
+  } catch {
+    // 忽略存储写入失败
+  }
+
+  return sessionId;
+}
+
 /**
  * 校验并规整 AI API Base URL：
  * - 远端服务必须使用 https://；
- * - 仅允许本机回环地址（localhost / 127.0.0.1）使用 http://（例如本地 Ollama / 代理）。
+ * - 仅允许本机回环地址（localhost / 127.0.0.1）使用 http://（例如本地 Ollama / 代理）；
+ * - 自动将 OpenCode 旧版或简写路径规范为官方 OpenAI 兼容入口。
  */
 export function normalizeAiBaseUrl(input: string): string {
   const trimmed = input.trim().replace(/\/+$/u, "");
@@ -143,6 +194,14 @@ export function normalizeAiBaseUrl(input: string): string {
     throw new Error(
       "AI 接口地址必须使用 https://（仅本机 localhost / 127.0.0.1 允许 http://）。",
     );
+  }
+
+  if (host === "opencode.ai") {
+    const cleanPath = url.pathname.replace(/\/+$/u, "").toLowerCase();
+    const mappedPath = OPENCODE_LEGACY_PATH_MAP[cleanPath];
+    if (mappedPath) {
+      url.pathname = mappedPath;
+    }
   }
 
   return url.toString().replace(/\/+$/u, "");

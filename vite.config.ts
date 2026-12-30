@@ -8,7 +8,11 @@ import { configDefaults, defineConfig } from "vitest/config";
  * 仅用于电脑端开发与预览；Android App 使用 Capacitor 原生 HTTP。
  * 路由需与 src/integrations/http/page-fetcher.ts 中的 WEB_PROXY_ROUTES 一致。
  */
-function createSanitizedProxy(prefix: string, target: string): ProxyOptions {
+function createSanitizedProxy(
+  prefix: string,
+  target: string,
+  extraHeaders?: Record<string, string>,
+): ProxyOptions {
   const prefixPattern = new RegExp(`^${prefix}`, "u");
   return {
     target,
@@ -20,6 +24,11 @@ function createSanitizedProxy(prefix: string, target: string): ProxyOptions {
         request.removeHeader("cookie");
         request.removeHeader("referer");
         request.removeHeader("origin");
+        if (extraHeaders) {
+          for (const [key, value] of Object.entries(extraHeaders)) {
+            request.setHeader(key, value);
+          }
+        }
       });
     },
   };
@@ -42,6 +51,7 @@ const transcriptProxy: Record<string, ProxyOptions> = {
   "/__proxy/opencode": createSanitizedProxy(
     "/__proxy/opencode",
     "https://opencode.ai",
+    { "user-agent": "article-reading/1.1" },
   ),
 };
 

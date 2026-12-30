@@ -166,7 +166,6 @@ export function CalendarPage() {
   return (
     <div className={styles.container}>
       <div>
-        <p className="eyebrow">学习追踪</p>
         <h1>学习与打卡日历</h1>
       </div>
 
@@ -177,16 +176,12 @@ export function CalendarPage() {
           <span className={styles.statValue}>
             {streakDays} <small style={{ fontSize: 14 }}>天</small>
           </span>
-          <span className={styles.statSub}>
-            {streakDays > 0 ? "连续完成天数" : "今日尚未打卡"}
-          </span>
         </div>
         <div className={styles.statCard}>
           <span className={styles.statLabel}>本月打卡</span>
           <span className={styles.statValue}>
             {monthlyCheckInCount} <small style={{ fontSize: 14 }}>天</small>
           </span>
-          <span className={styles.statSub}>当月累计学习天数</span>
         </div>
         <div className={styles.statCard}>
           <span className={styles.statLabel}>生词掌握</span>
@@ -194,7 +189,6 @@ export function CalendarPage() {
             {vocabulary.filter((w) => w.status === "mastered").length} /{" "}
             {vocabulary.length}
           </span>
-          <span className={styles.statSub}>已掌握 / 总计生词</span>
         </div>
       </div>
 

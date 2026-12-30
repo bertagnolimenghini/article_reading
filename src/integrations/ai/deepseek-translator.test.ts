@@ -335,14 +335,14 @@ describe("DeepSeekTranslator.correctTranscript", () => {
     );
   });
 
-  it("支持切换到 OpenCode Go 等 OpenAI 兼容服务商，携带自定义请求头并走白名单代理", async () => {
+  it("支持切换到 OpenCode Go：自动走新路径、自动附带稳定会话头并去除 opencode-go/ 模型前缀", async () => {
     const fetchMock = mockCompletion("测试译文");
     const translator = new DeepSeekTranslator(createKeyStore("oc-key"), {
       getConfig: () => ({
         providerId: "opencode-go",
         baseUrl: "https://opencode.ai/zen/go/v1",
-        model: "deepseek-v4.1-flash",
-        extraHeaders: { "x-opencode-session": "ses-reading-01" },
+        model: "opencode-go/glm-5.3-flash",
+        extraHeaders: {},
       }),
       saveConfig: (c) => c,
       resetConfig: () => ({
@@ -356,13 +356,30 @@ describe("DeepSeekTranslator.correctTranscript", () => {
     const result = await translator.translate("a", "b", "c");
     expect(result).toBe("测试译文");
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("/__proxy/opencode/zen/go/v1/chat/completions");
-    expect(init.headers).toEqual({
-      "Content-Type": "application/json",
-      Authorization: "Bearer oc-key",
-      "x-opencode-session": "ses-reading-01",
-    });
-    expect(JSON.parse(String(init.body)).model).toBe("deepseek-v4.1-flash");
+    expect(url).toBe("/__proxy/opencode/inference/go/openai/v1/chat/completions");
+    const sentHeaders = init.headers as Record<string, string>;
+    expect(sentHeaders["Content-Type"]).toBe("application/json");
+    expect(sentHeaders.Authorization).toBe("Bearer oc-key");
+    expect(sentHeaders["x-opencode-session"]).toMatch(/^ses_[A-Za-z0-9_-]{8,64}$/u);
+    expect(JSON.parse(String(init.body)).model).toBe("glm-5.3-flash");
+  });
+
+  it("403 权限或区域限制时保留上游具体错误说明", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 403,
+        json: async () => ({
+          error: { message: "Region restricted: enable Global in Privacy settings" },
+        }),
+      }),
+    );
+
+    const translator = new DeepSeekTranslator(createKeyStore("oc-key"));
+    await expect(translator.translate("a", "b", "c")).rejects.toThrowError(
+      "Region restricted: enable Global in Privacy settings",
+    );
   });
 
   it("第三方模型不支持 response_format 时自动降级重试一次", async () => {
@@ -389,13 +406,15 @@ describe("DeepSeekTranslator.correctTranscript", () => {
     expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)).response_format).toBeUndefined();
   });
 
-  it("testConnection 返回当前服务商、模型与回复内容", async () => {
-    mockCompletion("OK");
+  it("testConnection 不截断推理模型 max_tokens 并返回当前服务商、模型与回复内容", async () => {
+    const fetchMock = mockCompletion("OK");
     const translator = new DeepSeekTranslator(createKeyStore("test-key"));
     await expect(translator.testConnection()).resolves.toEqual({
       providerName: "DeepSeek（默认）",
       model: "deepseek-v4-flash",
       reply: "OK",
     });
+    const body = JSON.parse(String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body));
+    expect(body.max_tokens).toBeUndefined();
   });
 });

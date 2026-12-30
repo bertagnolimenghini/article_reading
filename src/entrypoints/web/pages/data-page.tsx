@@ -267,11 +267,8 @@ export function DataPage() {
     <section>
       <header className="page-heading">
         <div>
-          <p className="eyebrow">本地数据</p>
           <h1>数据备份</h1>
-          <p>
-            文章、高亮和批注保存在本 App。关闭或重启后仍可读取；卸载或清除应用数据前请先导出 JSON。
-          </p>
+          <p>导出或恢复本地 JSON 备份，或通过私有 GitHub 仓库增量同步。</p>
         </div>
       </header>
 
@@ -288,13 +285,9 @@ export function DataPage() {
 
       <div className={styles.dataGrid}>
         <article className={`${styles.dataCard} panel`}>
-          <span className={styles.step}>01</span>
           <div>
-            <p className="eyebrow">导出</p>
             <h2>导出完整备份</h2>
-            <p>
-              下载一个带版本号的 JSON 文件，包含文章、全部高亮和应用设置，不包含日志或环境信息。
-            </p>
+            <p>下载包含文章、高亮、批注、生词与打卡记录的 JSON 文件。</p>
           </div>
           <button
             className="button button--primary"
@@ -309,13 +302,9 @@ export function DataPage() {
         </article>
 
         <article className={`${styles.dataCard} panel`}>
-          <span className={styles.step}>02</span>
           <div>
-            <p className="eyebrow">恢复</p>
             <h2>校验并恢复备份</h2>
-            <p>
-              文件会先在内存中完整校验。只有你确认后，才会在一个事务中整体替换当前数据。
-            </p>
+            <p>校验通过并经确认后，以备份文件整体替换本地数据。</p>
           </div>
           <label className={`${styles.fileButton} button button--secondary`}>
             选择 JSON 文件
@@ -334,10 +323,9 @@ export function DataPage() {
       <section className={`${styles.githubSection} panel`}>
         <div className={styles.githubHeader}>
           <div>
-            <p className="eyebrow">云端同步 · 增量合并</p>
-            <h2>提交到 GitHub 仓库</h2>
+            <h2>GitHub 私有仓库同步</h2>
             <p className={styles.githubDesc}>
-              双向增量更新：向 GitHub 提交或从 GitHub 拉取时，智能合并两端数据，不覆盖本地或远端独有内容。强烈建议同步到你自己的私有（Private）仓库，切勿提交到公开代码仓库。
+              双向增量合并，不覆盖两端独有内容；请使用你自己的私有仓库。
             </p>
           </div>
           <button
@@ -363,32 +351,28 @@ export function DataPage() {
         {showConfig ? (
           <div className={styles.githubConfigGrid}>
             <div className={styles.tokenInputWrap}>
-              <label htmlFor="github-repo-url">
-                GitHub 仓库地址（直接粘贴你的私有仓库链接或 `用户名/仓库名`）
-              </label>
+              <label htmlFor="github-repo-url">GitHub 仓库地址</label>
               <input
                 autoCapitalize="none"
                 autoComplete="off"
                 className="input"
                 id="github-repo-url"
                 onChange={(e) => handleRepoAddressChange(e.target.value)}
-                placeholder="https://github.com/你的用户名/my-reading-data 或 用户名/仓库名"
+                placeholder="https://github.com/你的用户名/my-reading-data"
                 spellCheck={false}
                 type="text"
                 value={repoAddressInput}
               />
             </div>
             <div className={styles.tokenInputWrap}>
-              <label htmlFor="github-token">
-                GitHub Personal Access Token (PAT，需包含目标仓库 Contents 读写权限)
-              </label>
+              <label htmlFor="github-token">GitHub Personal Access Token</label>
               <input
                 autoCapitalize="none"
                 autoComplete="off"
                 className="input"
                 id="github-token"
                 onChange={(e) => handleConfigChange("token", e.target.value)}
-                placeholder="ghp_xxx 或 github_pat_xxx（仅保存于当前设备本地）"
+                placeholder="需包含目标仓库 Contents 读写权限，仅存本机"
                 spellCheck={false}
                 type="password"
                 value={githubConfig.token}
@@ -410,7 +394,7 @@ export function DataPage() {
                 className="input"
                 id="github-repo"
                 onChange={(e) => handleConfigChange("repo", e.target.value)}
-                placeholder="如 my-reading-data（建议私有仓库）"
+                placeholder="如 my-reading-data"
                 value={githubConfig.repo}
               />
             </div>
@@ -434,26 +418,17 @@ export function DataPage() {
                 value={githubConfig.path}
               />
             </div>
-            <p className={`${styles.tokenInputWrap} ${styles.githubGuide}`}>
-              首次使用：在 GitHub 新建一个 <strong>Private（私有）仓库</strong> → 生成带 <code>Contents: Read and write</code>（或 Classic <code>repo</code>）权限的 PAT → 粘贴仓库地址和 Token 到上方即可在 PC 与手机间双向增量同步。所有配置仅存于本机。
-            </p>
           </div>
         ) : (
           <p className={styles.githubTargetSummary}>
             {githubConfig.owner.trim() && githubConfig.repo.trim() ? (
               <>
-                当前目标：
-                <strong>
-                  {githubConfig.owner}/{githubConfig.repo}
-                </strong>
-                （分支：{githubConfig.branch}，路径：{githubConfig.path}）
+                目标：<strong>{githubConfig.owner}/{githubConfig.repo}</strong>（{githubConfig.branch}）
               </>
             ) : (
-              "尚未配置目标仓库（请点击右侧展开配置并指向你的私有仓库）"
+              "尚未配置目标仓库"
             )}
-            {!githubConfig.token.trim()
-              ? " · 尚未配置 Token"
-              : " · Token 已配置"}
+            {!githubConfig.token.trim() ? " · 未配置 Token" : " · Token 已配置"}
           </p>
         )}
 
@@ -493,7 +468,6 @@ export function DataPage() {
           className={`${styles.preview} panel`}
         >
           <div>
-            <p className="eyebrow">已校验备份</p>
             <h2 id="backup-preview-title">备份已通过校验</h2>
             <p>{filename}</p>
           </div>
@@ -516,8 +490,7 @@ export function DataPage() {
             </div>
           </dl>
           <div className={styles.restoreWarning}>
-            <strong>整体替换</strong>
-            <span>当前浏览器中的文章、高亮和设置会被此备份替换。</span>
+            <strong>将整体替换当前本地数据</strong>
           </div>
           <button
             className="button button--primary"
@@ -531,13 +504,6 @@ export function DataPage() {
           </button>
         </section>
       ) : null}
-
-      <aside className={styles.localNote}>
-        <strong>本地数据说明</strong>
-        <p>
-          App 内的 IndexedDB 是数据来源。卸载 App、清除应用数据或更换手机都会移除数据，请保留最近的导出文件。只有主动使用 AI 翻译时，所选文字及其上下文才会发送到已配置的翻译服务。
-        </p>
-      </aside>
     </section>
   );
 }

@@ -5,10 +5,10 @@
 .header {
   align-items: center;
   backdrop-filter: blur(18px);
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
   border-bottom: 1px solid var(--line);
   display: flex;
-  height: 76px;
+  height: 64px;
   justify-content: space-between;
   padding: 0 4vw;
   position: sticky;
@@ -211,8 +211,8 @@
 
 .main {
   margin: 0 auto;
-  max-width: 1540px;
-  padding: 48px 4vw 80px;
+  max-width: 1400px;
+  padding: 28px 4vw 64px;
 }
 
 @media (max-width: 760px) {
@@ -238,14 +238,14 @@
 
   .navigation {
     backdrop-filter: blur(18px);
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
     border-top: 1px solid var(--line);
     bottom: 0;
     display: grid;
-    gap: 4px;
+    gap: 2px;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     left: 0;
-    padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    padding: 6px calc(16.666% + 2px) calc(6px + env(safe-area-inset-bottom)) 4px;
     position: fixed;
     right: 0;
     z-index: 80;
@@ -253,32 +253,39 @@
 
   .navLink,
   .activeLink {
+    align-items: center;
     border-radius: 8px;
-    font-size: 11px;
-    min-height: 44px;
-    padding: 13px 2px;
-    text-align: center;
-  }
-
-  /* On mobile, settings button joins the bottom nav as a 6th item */
-  .settingsLink {
-    backdrop-filter: blur(18px);
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
-    border-radius: 8px;
-    border-top: 1px solid var(--line);
-    bottom: 0;
     display: flex;
-    flex-direction: column;
-    font-size: 11px;
-    gap: 2px;
+    font-size: 12px;
     justify-content: center;
     min-height: 44px;
-    padding: 8px 2px calc(8px + env(safe-area-inset-bottom));
+    padding: 6px 2px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* On mobile, settings button aligns cleanly as the 6th bottom nav item */
+  .settingsLink {
+    align-items: center;
+    background: transparent;
+    border-radius: 8px;
+    bottom: calc(6px + env(safe-area-inset-bottom));
+    display: flex;
+    font-size: 12px;
+    font-weight: 650;
+    gap: 0;
+    justify-content: center;
+    min-height: 44px;
+    padding: 6px 2px;
     position: fixed;
     right: 4px;
     text-align: center;
-    width: calc(16.666% - 4px);
-    z-index: 80;
+    width: calc(16.666% - 6px);
+    z-index: 81;
+  }
+
+  .settingsLink svg {
+    display: none;
   }
 
   .settingsLinkActive {
@@ -288,12 +295,7 @@
 
   .settingsLabel {
     display: block;
-    font-size: 11px;
-  }
-
-  .navigation {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding-right: calc(16.666% + 4px);
+    font-size: 12px;
   }
 
   .main {

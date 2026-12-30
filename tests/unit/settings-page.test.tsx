@@ -69,12 +69,12 @@ describe("AI 翻译与多服务商设置页面", () => {
     expect(screen.queryByDisplayValue("secret-value")).not.toBeInTheDocument();
   });
 
-  it("allows local browser configuration and switching to OpenCode Go with custom headers", async () => {
+  it("switches to OpenCode Go official endpoint and saves key + config in one step on test", async () => {
     platformMocks.isNativePlatform.mockReturnValue(false);
-    keyStoreMocks.hasKey.mockResolvedValue(true);
+    keyStoreMocks.hasKey.mockResolvedValue(false);
     translatorMocks.testConnection.mockResolvedValue({
       providerName: "OpenCode Go 套餐",
-      model: "deepseek-v4.1-flash",
+      model: "glm-5.3-flash",
       reply: "OK",
     });
 
@@ -85,7 +85,7 @@ describe("AI 翻译与多服务商设置页面", () => {
     );
 
     expect(
-      await screen.findByRole("heading", { name: "已配置" }),
+      await screen.findByRole("heading", { name: "未配置" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("接口地址（Base URL）")).toHaveValue(
       "https://api.deepseek.com",
@@ -95,28 +95,29 @@ describe("AI 翻译与多服务商设置页面", () => {
       target: { value: "opencode-go" },
     });
     expect(screen.getByLabelText("接口地址（Base URL）")).toHaveValue(
-      "https://opencode.ai/zen/go/v1",
+      "https://opencode.ai/inference/go/openai/v1",
     );
     expect(screen.getByLabelText("模型名称（Model ID）")).toHaveValue(
-      "deepseek-v4.1-flash",
+      "glm-5.3-flash",
     );
 
-    fireEvent.change(screen.getByLabelText(/自定义请求头/u), {
-      target: { value: "x-opencode-session: session-test-1" },
+    // 填写密钥后可直接点击“测试连接”，自动先保存密钥与配置再发起测试
+    fireEvent.change(screen.getByLabelText("API 密钥"), {
+      target: { value: "oc-go-key" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "保存接口配置" }));
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "OpenCode Go 套餐",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "测试连接" }));
+
+    await waitFor(() => {
+      expect(keyStoreMocks.setKey).toHaveBeenCalledWith("oc-go-key");
+      expect(translatorMocks.testConnection).toHaveBeenCalledTimes(1);
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent("连接成功");
     expect(aiConfigStore.getConfig()).toEqual({
       providerId: "opencode-go",
-      baseUrl: "https://opencode.ai/zen/go/v1",
-      model: "deepseek-v4.1-flash",
-      extraHeaders: { "x-opencode-session": "session-test-1" },
+      baseUrl: "https://opencode.ai/inference/go/openai/v1",
+      model: "glm-5.3-flash",
+      extraHeaders: {},
     });
-
-    fireEvent.click(screen.getByRole("button", { name: "测试连接" }));
-    expect(await screen.findByRole("status")).toHaveTextContent("连接成功");
 
     fireEvent.click(screen.getByRole("button", { name: "恢复默认 DeepSeek" }));
     expect(screen.getByLabelText("接口地址（Base URL）")).toHaveValue(

@@ -20,6 +20,7 @@ import {
 } from "../../../shared/constants";
 import type {
   Article,
+  ArticleContentUpdateInput,
   ArticleLanguage,
   Highlight,
   HighlightKind,
@@ -131,9 +132,7 @@ function MetadataEditor({ article, onCancel, onSave }: MetadataEditorProps) {
         role="dialog"
       >
         <header>
-          <p className="eyebrow">文章信息</p>
           <h2 id="metadata-title">编辑文章信息</h2>
-          <p>正文已经锁定，只能修改标题、来源和语言。</p>
         </header>
         <form className={styles.metadataForm} onSubmit={handleSubmit}>
           <div className="field">
@@ -210,6 +209,7 @@ export function ArticleReaderPage() {
   const storeContext = useStore();
   const { store, refresh } = storeContext;
   const [editingMetadata, setEditingMetadata] = useState(false);
+  const [editingContent, setEditingContent] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [batchAddingVocab, setBatchAddingVocab] = useState(false);
   const [targetHighlightId, setTargetHighlightId] = useState<string | null>(
@@ -329,6 +329,26 @@ export function ArticleReaderPage() {
       language,
     });
     closeMetadataEditor();
+    refresh();
+  }
+
+  async function handleSaveContent(input: ArticleContentUpdateInput) {
+    if (!articleId) {
+      return;
+    }
+
+    const totalValidBefore = sortedHighlights.filter(
+      (item) => anchorValidationById.get(item.id)?.valid === true,
+    ).length;
+    await store.updateArticleContent(articleId, input);
+    setEditingContent(false);
+    const keptCount = input.highlightUpdates?.length ?? 0;
+    const invalidatedCount = Math.max(0, totalValidBefore - keptCount);
+    setMessage(
+      invalidatedCount > 0
+        ? `正文已保存，${invalidatedCount} 条被改动的高亮已保留批注并标记为失效。`
+        : "正文已保存。",
+    );
     refresh();
   }
 
@@ -651,7 +671,7 @@ export function ArticleReaderPage() {
           <h1>{article.title}</h1>
           <div className={styles.articleMeta}>
             <span>{formatLocalDate(article.updatedAt)}</span>
-            <span>{article.plainText.length.toLocaleString("zh-CN")} 字符</span>
+            <span>{article.plainText.length.toLocaleString("zh-CN")} 字</span>
             <span>{sortedHighlights.length} 条高亮</span>
             {article.sourceUrl && hostname ? (
               <a
@@ -659,12 +679,22 @@ export function ArticleReaderPage() {
                 rel="noopener noreferrer"
                 target="_blank"
               >
-                来源：{hostname}
+                {hostname}
               </a>
             ) : null}
           </div>
         </div>
         <div className={styles.headerActions}>
+          <button
+            className={`button ${editingContent ? "button--primary" : "button--secondary"}`}
+            onClick={() => {
+              setMessage(null);
+              setEditingContent((current) => !current);
+            }}
+            type="button"
+          >
+            {editingContent ? "退出编辑" : "编辑正文"}
+          </button>
           <Link
             className="button button--secondary"
             to={`/articles/${article.id}/export`}
@@ -707,12 +737,15 @@ export function ArticleReaderPage() {
             articleContentVersion={article.contentVersion}
             articleId={article.id}
             content={article.contentJson}
+            editingContent={editingContent}
             highlights={sortedHighlights}
             highlightsReady={!highlightState.loading}
             language={article.language}
+            onCancelEditContent={() => setEditingContent(false)}
             onCreate={handleCreate}
             onDelete={handleDeleteHighlight}
             onInteractionError={showInteractionError}
+            onSaveContent={handleSaveContent}
             onUpdateKind={handleUpdateKind}
             targetHighlightId={targetHighlightId}
           />
@@ -729,17 +762,9 @@ export function ArticleReaderPage() {
               ) : null}
             </div>
             <Link className={styles.viewAllLink} to="/highlights">
-              <span>查看全部</span>
-              <svg aria-hidden="true" fill="none" height="12" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" viewBox="0 0 24 24" width="12">
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
+              全部高亮 →
             </Link>
           </header>
-          {sortedHighlights.length === 0 ? (
-            <p className={styles.sidebarHelp}>
-              选择正文中的文字后，用浮动菜单确认类型。列表中可以定位、改类型或删除。
-            </p>
-          ) : null}
           {highlightState.loading && sortedHighlights.length === 0 ? (
             <p className="status-message">正在读取本篇高亮…</p>
           ) : null}
@@ -753,7 +778,7 @@ export function ArticleReaderPage() {
           sortedHighlights.length === 0 ? (
             <div className={styles.emptyHighlights}>
               <strong>还没有高亮</strong>
-              <span>从正文中选择一个单词、句子或片段。</span>
+              <span>划选正文即可添加高亮。</span>
             </div>
           ) : null}
           {sortedHighlights.length > 0 ? (
@@ -763,46 +788,10 @@ export function ArticleReaderPage() {
                 className={styles.batchVocabButton}
                 disabled={batchAddingVocab}
                 onClick={handleBatchAddToVocabulary}
-                title="一键将本篇全部高亮批量收录到生词本（合并单次提示词，节约 Token）"
+                title="一键将本篇全部高亮加入生词本"
                 type="button"
               >
-                {batchAddingVocab ? (
-                  <>
-                    <svg
-                      aria-hidden="true"
-                      className={styles.spinner}
-                      fill="none"
-                      height="13"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2.5"
-                      viewBox="0 0 24 24"
-                      width="13"
-                    >
-                      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-                    </svg>
-                    <span>正在批量加入生词本…</span>
-                  </>
-                ) : (
-                  <>
-                    <svg
-                      aria-hidden="true"
-                      fill="none"
-                      height="13"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                      width="13"
-                    >
-                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-                      <path d="M12 6v6m-3-3h6" />
-                    </svg>
-                    <span>全部加入生词本</span>
-                  </>
-                )}
+                {batchAddingVocab ? "正在批量加入…" : "全部加入生词本"}
               </button>
             </div>
           ) : null}
@@ -839,10 +828,7 @@ export function ArticleReaderPage() {
                           title="删除此高亮"
                           type="button"
                         >
-                          <svg aria-hidden="true" fill="none" height="12" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="12">
-                            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                          </svg>
-                          <span>删除</span>
+                          删除
                         </button>
                       </div>
                       <button
@@ -857,11 +843,14 @@ export function ArticleReaderPage() {
                         type="button"
                       >
                         <strong>{highlight.selectedText}</strong>
-                        <small className={styles.contextQuote}>
-                          “{highlight.prefixText}
-                          <mark>{highlight.selectedText}</mark>
-                          {highlight.suffixText}”
-                        </small>
+                        {highlight.kind !== "sentence" &&
+                        (highlight.prefixText.trim() || highlight.suffixText.trim()) ? (
+                          <span className={styles.contextQuote}>
+                            {highlight.prefixText}
+                            <mark>{highlight.selectedText}</mark>
+                            {highlight.suffixText}
+                          </span>
+                        ) : null}
                       </button>
                       {!isValid ? (
                         <p className={styles.invalidReason}>
@@ -870,8 +859,8 @@ export function ArticleReaderPage() {
                             : "无法读取文章锚点"}
                         </p>
                       ) : null}
-                      
-                      <HighlightNoteEditor 
+
+                      <HighlightNoteEditor
                         initialNote={highlight.note}
                         onSave={(note) => handleSidebarUpdateNote(highlight.id, note)}
                         onTranslate={() =>
@@ -887,37 +876,34 @@ export function ArticleReaderPage() {
                         disabled={!isValid}
                       />
 
-                      <div className={styles.kindSelectorWrapper}>
-                        <span className={styles.kindSelectorLabel}>分类</span>
-                        <div
-                          aria-label={`修改“${highlight.selectedText}”的分类`}
-                          className={styles.kindSelector}
-                          role="group"
-                        >
-                          {HIGHLIGHT_KIND_ORDER.map((kind) => (
-                            <button
-                              aria-pressed={highlight.kind === kind}
-                              className={
-                                highlight.kind === kind
-                                  ? `${styles.kindOption} ${styles[`kindOptionActive_${kind}`]}`
-                                  : styles.kindOption
+                      <div
+                        aria-label={`修改“${highlight.selectedText}”的分类`}
+                        className={styles.kindSelector}
+                        role="group"
+                      >
+                        {HIGHLIGHT_KIND_ORDER.map((kind) => (
+                          <button
+                            aria-pressed={highlight.kind === kind}
+                            className={
+                              highlight.kind === kind
+                                ? `${styles.kindOption} ${styles[`kindOptionActive_${kind}`]}`
+                                : styles.kindOption
+                            }
+                            key={kind}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (highlight.kind !== kind) {
+                                void handleSidebarUpdateKind(
+                                  highlight.id,
+                                  kind,
+                                );
                               }
-                              key={kind}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (highlight.kind !== kind) {
-                                  void handleSidebarUpdateKind(
-                                    highlight.id,
-                                    kind,
-                                  );
-                                }
-                              }}
-                              type="button"
-                            >
-                              {HIGHLIGHT_KIND_LABELS[kind]}
-                            </button>
-                          ))}
-                        </div>
+                            }}
+                            type="button"
+                          >
+                            {HIGHLIGHT_KIND_LABELS[kind]}
+                          </button>
+                        ))}
                       </div>
                     </div>
                   </li>

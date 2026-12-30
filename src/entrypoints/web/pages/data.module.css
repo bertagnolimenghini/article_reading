@@ -15,42 +15,29 @@
 
 .dataCard {
   align-items: start;
-  display: grid;
-  gap: 22px;
-  grid-template-columns: 48px minmax(0, 1fr);
-  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 22px;
 }
 
 .dataCard > :global(.button),
 .fileButton {
-  grid-column: 2;
-  justify-self: start;
-}
-
-.step {
-  align-items: center;
-  background: var(--ink);
-  border-radius: 12px;
-  color: var(--paper);
-  display: inline-flex;
-  font-family: var(--font-reading);
-  font-size: 16px;
-  height: 42px;
-  justify-content: center;
-  width: 42px;
+  align-self: flex-start;
 }
 
 .dataCard h2,
 .preview h2 {
   font-family: var(--font-reading);
-  font-size: 27px;
-  margin-bottom: 9px;
+  font-size: 20px;
+  margin-bottom: 6px;
 }
 
-.dataCard p:not(.eyebrow) {
+.dataCard p {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 13.5px;
+  line-height: 1.6;
   margin: 0;
 }
 

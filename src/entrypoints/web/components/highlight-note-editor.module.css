@@ -2,39 +2,16 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 4px;
   position: relative;
   z-index: 2;
 }
 
 .noteBox {
-  background: color-mix(in srgb, var(--paper-deep) 35%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-  border-left: 3px solid var(--ink);
-  border-radius: 0 8px 8px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 4px;
-  padding: 8px 12px;
-}
-
-.noteHeader {
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-}
-
-.noteLabel {
-  align-items: center;
-  color: var(--muted);
-  display: inline-flex;
-  font-family: var(--font-ui);
-  font-size: 10.5px;
-  font-weight: 700;
-  gap: 4px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  background: color-mix(in srgb, var(--paper-deep) 30%, var(--surface));
+  border-left: 2.5px solid var(--ink);
+  border-radius: 0 6px 6px 0;
+  padding: 7px 10px;
 }
 
 .noteText {
@@ -51,24 +28,25 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
 }
 
 .actionBtn {
   align-items: center;
   background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border: 1px solid var(--line);
   border-radius: 6px;
   color: var(--ink-soft);
   cursor: pointer;
   display: inline-flex;
   font-family: var(--font-ui);
-  font-size: 11.5px;
-  font-weight: 600;
-  gap: 5px;
-  height: 28px;
+  font-size: 12px;
+  font-weight: 550;
+  height: 30px;
   padding: 0 10px;
-  transition: all 150ms ease;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .actionBtn:hover:not(:disabled) {

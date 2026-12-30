@@ -11,10 +11,10 @@
 
 ## 核心功能
 
-- **多源文稿导入**：支持粘贴网页HTML、纯文本与图片（Android端兼容剪贴板历史输入）；支持直接抓取TED、YouTube（含`youtu.be`、Shorts、Live与自动字幕）及Vimeo公开视频字幕，自动分段并清理音效标注、说话人标记、口头填充词与重复词。
-- **结构化高亮与原文定位**：文章保存后正文只读锁定，确保锚点稳定；支持单词、短语、句子和其他4类高亮、分类纠正与批注，在侧栏和全局页自动归集，点击可精确定位回原文；单篇文章可导出含高亮编号与完整批注的PDF阅读副本。
+- **多源文稿导入与键盘编辑**：支持粘贴网页HTML、纯文本与图片（Android端兼容剪贴板历史输入）、键盘直接输入正文，以及直接抓取TED、YouTube（含`youtu.be`、Shorts、Live与自动字幕）及Vimeo公开视频字幕，自动分段并清理音效标注、说话人标记、口头填充词与重复词。
+- **结构化高亮与原文定位**：阅读模式下正文只读防误触，随时可点击“编辑正文”使用键盘修改内容，保存时自动重映射未改动的高亮位置并保留已改动高亮的批注；支持单词、短语、句子和其他4类高亮、分类纠正与批注，在侧栏和全局页自动归集，点击可精确定位回原文；平板与移动端阅读模式下自动隐藏系统浮动复制菜单并将高亮选择栏停靠底部，取消选区后自动收起；单篇文章可导出含高亮编号与完整批注的PDF阅读副本。
 - **生词复习与学习打卡**：收录的高亮词句自动进入生词本，按艾宾浩斯遗忘曲线安排复习，支持纯文本与JSON批量导入生词及每日打卡记录。
-- **可选多服务商AI辅助**：默认接入DeepSeek，可在设置页切换为OpenCode Go、OpenCode Zen、SiliconFlow、DashScope、BigModel、Moonshot/Kimi、OpenRouter、OpenAI或任意OpenAI兼容接口（支持自定义Base URL、Model ID、请求头与测试连接）。提供语境翻译、整篇高亮单次Prompt批量查词以及基于相似度校验的视频文稿局部纠错。核心阅读、高亮、本地清理、复习与备份均不依赖AI接口。
+- **可选多服务商AI辅助**：默认接入DeepSeek，可在设置页切换为OpenCode Go、OpenCode Zen、SiliconFlow、DashScope、BigModel、Moonshot/Kimi、OpenRouter、OpenAI或任意OpenAI兼容接口（OpenCode默认使用官方`/inference/`入口并自动附带稳定会话头，支持自定义Base URL、Model ID、请求头与一键测试连接）。提供语境翻译、整篇高亮单次Prompt批量查词以及基于相似度校验的视频文稿局部纠错。核心阅读、高亮、本地清理、复习与备份均不依赖AI接口。
 - **本地备份与私有仓库同步**：支持带格式版本的JSON完整导出与原子恢复；支持绑定个人GitHub私有仓库地址（HTTPS/SSH/`用户名/仓库名`）与PAT，实现PC与Android跨设备双向增量合并。
 
 ## 界面预览
@@ -50,7 +50,7 @@
 
 #### 方式一：直接下载预编译APK（推荐）
 
-1. 打开[GitHub Releases](https://github.com/bertagnolimenghini/article_reading/releases/latest)页面，在Assets中下载`article-reading-v1.0.0-android.apk`。
+1. 打开[GitHub Releases](https://github.com/bertagnolimenghini/article_reading/releases/latest)页面，在Assets中下载最新版本的`article-reading-v1.1.0-android.apk`。
 2. 在手机上点击安装包完成安装；若系统提示“未知来源应用”，按提示允许后继续即可。
 3. 可选校验：下载同目录下的`SHA256SUMS.txt`核对APK哈希值，确认安装包完整未被篡改。
 4. 版本升级：已有旧版本（`com.tiko.articlereading`）直接覆盖安装即可保留全部本地文章、高亮与生词数据；卸载或清除应用数据前请先导出JSON备份或同步至个人私有仓库。
@@ -103,8 +103,8 @@ pnpm start
 用于划词语境翻译、整篇高亮批量查词以及视频文稿AI局部纠错。
 
 1. 点击页面右上角**设置**进入`/settings`。
-2. 在**AI服务商**下拉框选择服务商（默认DeepSeek，也可切换OpenCode Go、OpenCode Zen、SiliconFlow、DashScope、BigModel、Moonshot/Kimi、OpenRouter、OpenAI或自定义OpenAI兼容接口），按需调整Base URL、Model ID或高级请求头后点击**保存接口配置**。
-3. 在下方填入对应服务商的API Key并保存，点击**测试连接**验证连通性。
+2. 在**AI服务商预设**下拉框选择服务商（默认DeepSeek，也可切换OpenCode Go、OpenCode Zen、SiliconFlow、DashScope、BigModel、Moonshot/Kimi、OpenRouter、OpenAI或自定义OpenAI兼容接口），填入对应API Key并按需调整Base URL或Model ID。
+3. 点击**保存密钥**或直接点击**测试连接**（会自动保存并验证连通性）。使用OpenCode Go时会自动附带稳定`x-opencode-session`请求头，无需手工填写；若选DeepSeek系列模型提示区域受限，请在OpenCode Console的Privacy设置中开启Global区域。
 4. 密钥仅保存在当前设备（PC端存于浏览器`localStorage`，Android端存于Android Keystore），不会写入项目文件或JSON备份。
 
 #### 2. 配置跨设备同步（可选）

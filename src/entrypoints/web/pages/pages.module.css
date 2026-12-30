@@ -1,81 +1,55 @@
 .libraryToolbar {
-  align-items: end;
+  align-items: center;
   display: flex;
-  gap: 24px;
+  gap: 16px;
   justify-content: space-between;
-  margin-bottom: 28px;
+  margin-bottom: 20px;
 }
 
-.searchField {
-  display: grid;
-  gap: 8px;
-  max-width: 520px;
-  width: min(48vw, 520px);
+.searchInput {
+  background: var(--surface);
+  max-width: 420px;
 }
 
 .libraryStats {
-  align-items: baseline;
+  align-items: center;
   color: var(--muted);
   display: flex;
+  flex-shrink: 0;
   font-size: 13px;
   gap: 6px;
 }
 
-.libraryStats strong {
-  color: var(--ink);
-  font-family: var(--font-reading);
-  font-size: 22px;
-  margin-left: 14px;
-}
-
 .articleGrid {
   display: grid;
-  gap: 18px;
+  gap: 14px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .articleCard {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
-  min-height: 280px;
-  padding: 24px;
+  padding: 20px;
   transition:
-    box-shadow 180ms ease,
-    transform 180ms ease;
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .articleCard:hover {
+  border-color: color-mix(in srgb, var(--ink) 20%, transparent);
   box-shadow: var(--shadow);
-  transform: translateY(-2px);
-}
-
-.cardTopline {
-  align-items: center;
-  color: var(--muted);
-  display: flex;
-  font-size: 12px;
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
-
-.languageBadge {
-  background: var(--paper-deep);
-  border-radius: 999px;
-  color: var(--ink-soft);
-  font-weight: 750;
-  padding: 5px 9px;
 }
 
 .articleTitle {
   color: var(--ink);
   font-family: var(--font-reading);
-  font-size: 25px;
+  font-size: 20px;
   font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
   text-decoration: none;
 }
 
@@ -85,11 +59,14 @@
 
 .articleExcerpt {
   color: var(--muted);
+  display: -webkit-box;
   flex: 1;
-  font-family: var(--font-reading);
-  font-size: 15px;
-  line-height: 1.75;
-  margin: 16px 0 22px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 10px 0 14px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .cardFooter {
@@ -97,69 +74,69 @@
   border-top: 1px solid var(--line);
   color: var(--muted);
   display: flex;
-  font-size: 12px;
+  font-size: 12.5px;
+  gap: 10px;
   justify-content: space-between;
-  padding-top: 16px;
+  padding-top: 12px;
 }
 
-.cardActions {
-  display: flex;
-  gap: 8px;
+.cardMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.cardActions :global(.button) {
-  font-size: 12px;
-  min-height: 36px;
-  padding: 7px 10px;
+.cardDeleteBtn {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 12.5px;
+  padding: 4px 8px;
+}
+
+.cardDeleteBtn:hover {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
 }
 
 .importLayout {
   align-items: start;
   display: grid;
-  gap: 22px;
-  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 20px;
+  grid-template-columns: 330px minmax(0, 1fr);
 }
 
 .importPanel {
   display: grid;
-  gap: 22px;
-  padding: 24px;
+  gap: 16px;
+  padding: 20px;
   position: sticky;
-  top: 102px;
+  top: 84px;
 }
 
-.importHint {
-  background: var(--paper-deep);
-  border-radius: 10px;
+.metaRow {
   display: grid;
-  gap: 4px;
-  padding: 14px;
-}
-
-.importHint strong {
-  font-size: 13px;
-}
-
-.importHint span {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.55;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
 }
 
 .pasteWorkspace {
-  min-height: 640px;
+  min-height: 540px;
   overflow: clip;
 }
 
 .pasteTargetShell {
-  min-height: 640px;
+  min-height: 540px;
   position: relative;
 }
 
 .pasteTarget {
   cursor: text;
   inset: 0;
-  min-height: 640px;
+  min-height: 540px;
   position: absolute;
   z-index: 1;
 }
@@ -171,8 +148,8 @@
   flex-direction: column;
   inset: 0;
   justify-content: center;
-  min-height: 640px;
-  padding: 48px;
+  min-height: 540px;
+  padding: 40px 28px 90px;
   pointer-events: none;
   position: absolute;
   text-align: center;
@@ -181,41 +158,26 @@
 .pastePrompt strong {
   color: var(--ink);
   font-family: var(--font-reading);
-  font-size: 27px;
-  margin-bottom: 10px;
+  font-size: 22px;
+  margin-bottom: 8px;
 }
 
 .pastePrompt p {
-  line-height: 1.7;
-  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
 }
 
-.pastePrompt kbd {
-  background: var(--surface-raised);
-  border: 1px solid var(--line);
-  border-bottom-width: 3px;
-  border-radius: 6px;
-  color: var(--ink);
-  font-size: 12px;
-  padding: 4px 7px;
-}
-
-.pasteGlyph {
-  align-items: center;
-  background: var(--accent-soft);
-  border-radius: 18px;
-  color: var(--accent);
-  display: inline-flex;
-  font-family: var(--font-reading);
-  font-size: 26px;
-  height: 72px;
-  justify-content: center;
-  margin-bottom: 22px;
-  width: 72px;
+.manualTypeBtn {
+  bottom: 24px;
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 2;
 }
 
 .previewWrap {
-  padding: 0 48px;
+  padding: 0 36px;
 }
 
 .previewHeader {
@@ -224,12 +186,25 @@
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   display: flex;
-  font-size: 12px;
+  font-size: 13px;
+  gap: 12px;
   justify-content: space-between;
-  padding: 16px 0;
+  padding: 12px 0;
   position: sticky;
-  top: 76px;
+  top: 64px;
   z-index: 2;
+}
+
+.previewHeaderMeta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.previewCount {
+  color: var(--ink-soft);
+  font-size: 12.5px;
 }
 
 .previewBody {
@@ -264,45 +239,20 @@
   .libraryToolbar {
     align-items: stretch;
     flex-direction: column;
-    gap: 16px;
-    margin-bottom: 22px;
+    gap: 10px;
+    margin-bottom: 18px;
   }
 
-  .searchField {
+  .searchInput {
     max-width: none;
-    width: 100%;
-  }
-
-  .libraryStats {
-    justify-content: flex-start;
-  }
-
-  .libraryStats strong:first-child {
-    margin-left: 0;
   }
 
   .articleCard {
-    min-height: 0;
-    padding: 20px;
+    padding: 16px;
   }
 
   .articleTitle {
-    font-size: 23px;
-  }
-
-  .cardFooter {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .cardActions {
-    display: grid;
-    grid-template-columns: 1fr auto;
-  }
-
-  .cardActions :global(.button) {
-    min-height: 44px;
+    font-size: 19px;
   }
 
   .importLayout {
@@ -310,27 +260,31 @@
   }
 
   .importPanel {
-    padding: 20px;
+    padding: 18px;
     position: static;
+  }
+
+  .metaRow {
+    grid-template-columns: 1fr;
   }
 
   .pasteWorkspace,
   .pasteTarget,
   .pasteTargetShell,
   .pastePrompt {
-    min-height: 360px;
+    min-height: 320px;
   }
 
   .pastePrompt {
-    padding: 32px 20px;
+    padding: 28px 20px 80px;
   }
 
   .pastePrompt strong {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .previewWrap {
-    padding: 0 20px;
+    padding: 0 18px;
   }
 
   .previewHeader {
@@ -338,7 +292,7 @@
   }
 
   .previewHeader :global(.button) {
-    min-height: 40px;
+    min-height: 38px;
     padding-inline: 10px;
   }
 }

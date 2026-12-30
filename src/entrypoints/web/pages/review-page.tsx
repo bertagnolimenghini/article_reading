@@ -209,10 +209,7 @@ export function ReviewPage() {
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <div>
-          <p className="eyebrow">生词复习</p>
-          <h1>艾宾浩斯背单词</h1>
-        </div>
+        <h1>艾宾浩斯背单词</h1>
         <div className={styles.tabs} role="tablist">
           <button
             className={`${styles.tab} ${activeTab === "due" ? styles.activeTab : ""}`}
@@ -350,9 +347,6 @@ export function ReviewPage() {
 
                       {currentWord.sourceSentence ? (
                         <div className={styles.sentenceBox}>
-                          <small style={{ color: "var(--muted)", display: "block", marginBottom: 4 }}>
-                            原句语境：
-                          </small>
                           {renderSentenceWithHighlight(
                             currentWord.sourceSentence,
                             currentWord.word,
@@ -363,12 +357,11 @@ export function ReviewPage() {
 
                     {isFlipped ? (
                       <div className={styles.meaningBox}>
-                        <div className={styles.meaningTitle}>语境中文释义</div>
                         <p className={styles.meaningText}>{currentWord.meaning}</p>
                       </div>
                     ) : (
                       <div className={styles.flipHint}>
-                        轻触卡片或按空格翻转查看释义 · 按 P 键朗读
+                        轻触卡片或按空格翻转
                       </div>
                     )}
                   </div>
@@ -436,64 +429,14 @@ export function ReviewPage() {
           {/* 批量导入面板 */}
           {showBulkImport ? (
             <div className={styles.bulkImportPanel}>
-              {/* 格式规范指南卡片 */}
+              {/* 精简格式说明 */}
               <div className={styles.bulkFormatGuide}>
                 <div className={styles.bulkFormatHeader}>
-                  <div className={styles.bulkFormatHeaderTitle}>
-                    <svg
-                      aria-hidden="true"
-                      fill="none"
-                      height="16"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      viewBox="0 0 24 24"
-                      width="16"
-                    >
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                      <polyline points="14 2 14 8 20 8" />
-                      <line x1="16" x2="8" y1="13" y2="13" />
-                      <line x1="16" x2="8" y1="17" y2="17" />
-                      <polyline points="10 9 9 9 8 9" />
-                    </svg>
-                    <span>批量导入格式说明</span>
-                  </div>
-                  <span className={styles.bulkFormatTip}>
-                    自动跳过生词库已有词，绝不覆盖或重置既有艾宾浩斯复习进度
-                  </span>
+                  <span className={styles.bulkFormatHeaderTitle}>批量导入格式说明</span>
+                  <span className={styles.bulkFormatRule}>每行一词 · 竖线或 Tab 分隔，也支持 JSON 数组（自动跳过已有词）</span>
                 </div>
-
-                <div className={styles.bulkFormatGrid}>
-                  {/* 格式一：纯文本 */}
-                  <div className={styles.bulkFormatCardItem}>
-                    <div className={styles.bulkFormatCardItemTop}>
-                      <span className={styles.bulkFormatBadgePrimary}>格式一：纯文本（推荐）</span>
-                      <span className={styles.bulkFormatRule}>每行一词 · 竖线或 Tab 分隔</span>
-                    </div>
-                    <div className={styles.bulkFormatSyntax}>
-                      <code>单词 | 中文释义 | [音标（可选）]</code>
-                    </div>
-                    <pre className={styles.bulkFormatPre}>{`ephemeral | 短暂的 | ɪˈfemərəl\nserendipity | 意外发现好运的能力 | ˌserənˈdɪpɪti\nubiquitous | 无处不在的\n# 以 # 开头的行为注释，自动跳过`}</pre>
-                    <p className={styles.bulkFormatNote}>
-                      提示：支持半角 <code>|</code> 与全角 <code>｜</code>；音标方括号可带可不带。
-                    </p>
-                  </div>
-
-                  {/* 格式二：JSON */}
-                  <div className={styles.bulkFormatCardItem}>
-                    <div className={styles.bulkFormatCardItemTop}>
-                      <span className={styles.bulkFormatBadgeSecondary}>格式二：JSON 数组</span>
-                      <span className={styles.bulkFormatRule}>适用于词典与外部应用导出</span>
-                    </div>
-                    <div className={styles.bulkFormatSyntax}>
-                      <code>[ &#123; "word": "...", "meaning": "..." &#125; ]</code>
-                    </div>
-                    <pre className={styles.bulkFormatPre}>{`[\n  {\n    "word": "ephemeral",\n    "meaning": "短暂的",\n    "phonetic": "ɪˈfemərəl",\n    "sourceSentence": "Life is ephemeral."\n  }\n]`}</pre>
-                    <p className={styles.bulkFormatNote}>
-                      提示：<code>phonetic</code> 与 <code>sourceSentence</code> 为可选属性。
-                    </p>
-                  </div>
+                <div className={styles.bulkFormatSyntax}>
+                  <code>单词 | 中文释义 | 音标（可选）</code>
                 </div>
               </div>
 

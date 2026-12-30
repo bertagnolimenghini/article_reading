@@ -16,6 +16,18 @@
 | M7 Android App 与本地存储 | 进行中 | 剪贴板历史兜底、本地 IndexedDB、铺满黑底的白色 AR 图标和 1.2 Debug APK 构建已通过，等待实机覆盖安装与重启检查 |
 | M8 PDF 阅读副本 | 进行中 | Web 预览、浏览器 PDF、完整批注、自动测试和 PDF 视觉检查通过；等待 Android 系统打印设备检查 |
 
+## 2026-12-30：v1.1.0 正文键盘编辑、OpenCode 接口修复、平板高亮交互修复与 UI 精简验收
+
+- 范围：OpenCode Go/Zen 官方接口迁移与自动会话头、文章正文键盘编辑与高亮重映射原子事务、Android `ReaderCapacitorWebView` 系统浮动菜单隐藏与触控底部停靠、取消选区自动隐藏高亮工具栏、全页面交互与视觉精简、`v1.1.0` Android APK 与 Release 资产。
+- 自动测试与安全证据：
+  - `node scripts/check-secrets.mjs --include-dist`：通过，0 密钥 0 个人同步文件。
+  - `tsc -b`：0 错误；`vitest run`：27 个测试套件，232/232 项全部通过（新增 `highlight-remap.test.ts`、`highlighted-article.test.tsx`，扩充 `ai-config-store.test.ts`、`deepseek-translator.test.ts`、`settings-page.test.tsx`、`dexie-reading-store.test.ts`）。
+  - `playwright test`：Chrome / Edge / Mobile Chrome 共 22 项通过、2 项按平台跳过、0 失败（新增正文键盘编辑 + 高亮重映射持久化 + 取消选区工具栏自动收起 E2E 用例）。
+  - `vite build --mode web`、`vite build --mode android`、`cap sync android` 与 Gradle `assembleDebug` 全部成功。
+  - APK 证据：`article-reading-v1.1.0-android.apk` 大小 4,557,738 字节，SHA-256 `E001ABFEF1E79E2B290AB82EBDE7EF6465888FBA899D1EADB95F6BABDD69C86A`；`aapt2` 确认 `com.tiko.articlereading`、`versionCode 5 / versionName 1.1.0`、`minSdkVersion 24`、`targetSdkVersion 36`；`apksigner` 确认 APK Signature Scheme v2 签名有效；解压全量扫描 455 个内部文件确认 0 密钥、0 个人账户硬编码，并包含 `ReaderCapacitorWebView`、`SelectionMenuPlugin`、`inference/go/openai/v1` 与“编辑正文”功能。
+- 人工/设备验收边界：当前工作环境无连接 Android 平板/手机真机，Android 原生 ActionMode 隐藏在各 OEM 定制 ROM 上的视觉表现及真实 OpenCode Go API Key 连通性需由项目所有者安装 `v1.1.0` APK 后在设备实测确认。
+- 结论：通过。
+
 ## 2026-12-27：v1.0.0 Android APK 交付、跨平台自编译与开源主页展示验收
 
 - 范围：`android/gradle.properties`、`android/app/build.gradle`、`android/gradlew`、`.gitattributes`、`package.json`、`scripts/build-android-apk.mjs`、`README.md`、`docs/assets/preview-*.png` 及 GitHub Release `v1.0.0` 资产与仓库元数据。

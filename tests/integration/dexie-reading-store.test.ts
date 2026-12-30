@@ -412,4 +412,79 @@ describe("DexieReadingStore", () => {
     expect(backup.vocabulary?.length).toBe(1);
     expect(backup.checkIns?.length).toBe(1);
   });
+
+  it("updates article content atomically, bumps contentVersion, reanchors untouched highlights, and rolls back on failure", async () => {
+    const { store } = setupHarness();
+    await store.createArticle(makeArticle());
+    await store.createHighlight(
+      makeHighlight({
+        id: "hl-keep",
+        from: 7,
+        to: 11,
+        selectedText: "beta",
+        prefixText: "Alpha ",
+        suffixText: " gamma delta.",
+      }),
+    );
+    await store.createHighlight(
+      makeHighlight({
+        id: "hl-edited",
+        from: 1,
+        to: 6,
+        selectedText: "Alpha",
+        prefixText: "",
+        suffixText: " beta",
+        note: "保留的批注",
+      }),
+    );
+
+    const updated = await store.updateArticleContent("article-1", {
+      contentJson: {
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [{ type: "text", text: "Prefix Alpha2 beta gamma delta." }],
+          },
+        ],
+      },
+      plainText: "Prefix Alpha2 beta gamma delta.",
+      highlightUpdates: [
+        {
+          id: "hl-keep",
+          from: 15,
+          to: 19,
+          prefixText: "Prefix Alpha2 ",
+          suffixText: " gamma delta.",
+        },
+      ],
+    });
+
+    expect(updated.contentVersion).toBe(2);
+    expect(updated.plainText).toBe("Prefix Alpha2 beta gamma delta.");
+
+    const keep = await store.getHighlight("hl-keep");
+    expect(keep?.articleContentVersion).toBe(2);
+    expect(keep?.from).toBe(15);
+    expect(keep?.to).toBe(19);
+
+    const edited = await store.getHighlight("hl-edited");
+    expect(edited?.articleContentVersion).toBe(1);
+    expect(edited?.note).toBe("保留的批注");
+
+    // 失败时事务回滚，原有正文与版本号保持不变
+    await expect(
+      store.updateArticleContent("article-1", {
+        contentJson: {
+          type: "doc",
+          content: [{ type: "paragraph", content: [{ type: "text", text: "   " }] }],
+        },
+        plainText: "   ",
+      }),
+    ).rejects.toThrow();
+
+    const afterFailure = await store.getArticle("article-1");
+    expect(afterFailure?.contentVersion).toBe(2);
+    expect(afterFailure?.plainText).toBe("Prefix Alpha2 beta gamma delta.");
+  });
 });

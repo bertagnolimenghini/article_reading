@@ -137,14 +137,6 @@ export function HighlightNoteEditor({
     <div className={styles.displayArea} onClick={(e) => e.stopPropagation()}>
       {initialNote ? (
         <div className={styles.noteBox}>
-          <div className={styles.noteHeader}>
-            <span className={styles.noteLabel}>
-              <svg aria-hidden="true" fill="none" height="11" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="11">
-                <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-              </svg>
-              <span>批注</span>
-            </span>
-          </div>
           <p className={styles.noteText}>{initialNote}</p>
         </div>
       ) : null}
@@ -155,11 +147,7 @@ export function HighlightNoteEditor({
           onClick={() => setEditing(true)}
           type="button"
         >
-          <svg aria-hidden="true" fill="none" height="12" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="12">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-          </svg>
-          <span>{initialNote ? "修改批注" : "添加批注"}</span>
+          {initialNote ? "修改批注" : "添加批注"}
         </button>
         {onTranslate ? (
           <button
@@ -168,10 +156,7 @@ export function HighlightNoteEditor({
             onClick={handleTranslate}
             type="button"
           >
-            <svg aria-hidden="true" fill="none" height="12" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="12">
-              <path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" />
-            </svg>
-            <span>{translating ? "翻译中…" : "AI 翻译"}</span>
+            {translating ? "翻译中…" : "AI 翻译"}
           </button>
         ) : null}
         {onAddToVocabulary ? (
@@ -181,24 +166,11 @@ export function HighlightNoteEditor({
             onClick={handleAddToVocab}
             type="button"
           >
-            <svg aria-hidden="true" fill="none" height="12" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" width="12">
-              {vocabDone ? (
-                <path d="M20 6L9 17l-5-5" />
-              ) : (
-                <>
-                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                  <path d="M12 6v6M9 9h6" />
-                </>
-              )}
-            </svg>
-            <span>
-              {vocabDone
-                ? "✓ 已加入"
-                : addingVocab
-                  ? "收录中…"
-                  : "+ 生词本"}
-            </span>
+            {vocabDone
+              ? "已加入"
+              : addingVocab
+                ? "收录中…"
+                : "+ 生词本"}
           </button>
         ) : null}
       </div>

@@ -56,21 +56,18 @@ export function ArticlesPage() {
       </header>
 
       <div className={styles.libraryToolbar}>
-        <label className={styles.searchField}>
-          <span className="field-label">按标题搜索</span>
-          <input
-            className="input"
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="输入文章标题…"
-            type="search"
-            value={search}
-          />
-        </label>
+        <input
+          aria-label="按标题搜索"
+          className={`input ${styles.searchInput}`}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="搜索文章标题…"
+          type="search"
+          value={search}
+        />
         <div className={styles.libraryStats} aria-live="polite">
-          <strong>{articles.data.length}</strong>
-          <span>篇文章</span>
-          <strong>{highlights.data.length}</strong>
-          <span>条高亮</span>
+          <span>{articles.data.length} 篇文章</span>
+          <span>·</span>
+          <span>{highlights.data.length} 条高亮</span>
         </div>
       </div>
 
@@ -88,16 +85,15 @@ export function ArticlesPage() {
 
       {!articles.loading && articles.data.length === 0 ? (
         <div className="empty-state">
-          <p className="eyebrow">{search ? "无搜索结果" : "从这里开始"}</p>
           <h2>{search ? "没有匹配的文章" : "从第一篇文章开始"}</h2>
           <p>
             {search
-              ? "换一个更短的标题关键词试试。"
-              : "复制网页中的中文或英文文章，粘贴后即可保存、阅读和高亮。"}
+              ? "换一个关键词试试。"
+              : "粘贴文章、直接输入或导入视频链接即可开始阅读。"}
           </p>
           {!search ? (
             <Link className="button button--primary" to="/articles/new">
-              粘贴第一篇文章
+              新建文章
             </Link>
           ) : null}
         </div>
@@ -109,41 +105,28 @@ export function ArticlesPage() {
 
           return (
             <article className={styles.articleCard} key={article.id}>
-              <div className={styles.cardTopline}>
-                <span className={styles.languageBadge}>
-                  {ARTICLE_LANGUAGE_LABELS[article.language]}
-                </span>
-                <span>{formatLocalDate(article.updatedAt)}</span>
-              </div>
               <Link className={styles.articleTitle} to={`/articles/${article.id}`}>
                 {article.title}
               </Link>
               <p className={styles.articleExcerpt}>
-                {summarizeText(article.plainText)}
+                {summarizeText(article.plainText, 120)}
               </p>
               <footer className={styles.cardFooter}>
-                <span>
-                  {highlightCounts.get(article.id) ?? 0} 条高亮
+                <span className={styles.cardMeta}>
+                  {ARTICLE_LANGUAGE_LABELS[article.language]} · {formatLocalDate(article.updatedAt)} ·{" "}
+                  {highlightCounts.get(article.id) ?? 0} 高亮
                   {hostname ? ` · ${hostname}` : ""}
                 </span>
-                <div className={styles.cardActions}>
-                  <Link
-                    className="button button--secondary"
-                    to={`/articles/${article.id}`}
-                  >
-                    继续阅读
-                  </Link>
-                  <button
-                    aria-label={`删除《${article.title}》`}
-                    className="button button--ghost"
-                    onClick={() => {
-                      void handleDelete(article.id, article.title);
-                    }}
-                    type="button"
-                  >
-                    删除
-                  </button>
-                </div>
+                <button
+                  aria-label={`删除《${article.title}》`}
+                  className={styles.cardDeleteBtn}
+                  onClick={() => {
+                    void handleDelete(article.id, article.title);
+                  }}
+                  type="button"
+                >
+                  删除
+                </button>
               </footer>
             </article>
           );

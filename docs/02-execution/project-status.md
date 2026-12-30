@@ -1,13 +1,23 @@
 # 项目状态与接续说明
 
-- 状态：v1.0.0 开源发布与交付完成——已清理 Android 跨平台自编译配置（移除本地硬编码 JDK 路径、修复 `android/gradlew` 换行符与可执行权限、新增跨平台构建脚本），编译并校验全新 v1.0.0 Android Debug APK（`versionCode 4 / versionName 1.0.0`，4,556,906 字节，0 密钥 0 个人数据，已上传至 GitHub Release `v1.0.0`）；`README.md` 已补充 6 张桌面与移动端实机预览图及双端下载/编译/配置指引；GitHub 仓库简介与 20 个中英文 Topics 已完成搜索优化
-- 当前版本：1.0.0
-- 更新时间：2026-12-27（Asia/Shanghai）
+- 状态：v1.1.0 功能与交互升级完成——新增文章正文键盘编辑（含导入页直接输入/编辑预览及阅读页“编辑正文”模式与 ProseMirror 高亮位置自动重映射）、修复 OpenCode Go/Zen 官方接口路径（`/inference/go/openai/v1`、`/inference/openai/v1`）并自动附带稳定 `x-opencode-session` 与移除测试连接 `max_tokens: 8` 截断、新增 Android 原生 `ReaderCapacitorWebView` + `SelectionMenuPlugin` 在阅读模式下隐藏系统浮动复制菜单并将平板/手机触控高亮栏停靠底部、修复取消选区后高亮选择卡不消失问题，并全面简化各页面 UI 与冗杂小字；已编译并校验 v1.1.0 Android Debug APK（`versionCode 5 / versionName 1.1.0`，4,557,738 字节，0 密钥 0 个人数据）
+- 当前版本：1.1.0
+- 更新时间：2026-12-30（Asia/Shanghai）
 - 当前阶段：
-  1. **Android APK 直接下载与跨平台自编译**：移除 `android/gradle.properties` 中本机硬编码路径，添加 `.gitattributes` 与 `scripts/build-android-apk.mjs`，确保 Windows/macOS/Linux 均可直接运行 `pnpm android:apk`（兼容 `corepack pnpm`）；全新编译并校验 APK 后作为 Release Assets 上传至 `v1.0.0`（含 `SHA256SUMS.txt`）。
-  2. **产品界面展示与双端使用指引**：使用纯合成示例文稿截取 4 张桌面端（文章库、多源导入、精读高亮、艾宾浩斯复习）与 2 张 Android 移动端界面预览图（`docs/assets/preview-*.png`），并生成 1280×640 GitHub Social Preview 封面图供仓库设置上传；`README.md` 提供完整的移动端下载/自编译与电脑端运行/配置指引。
-  3. **质量保证**：`check:secrets`（含 `--include-dist`）0 命中；APK 455 个内部文件全量扫描 0 密钥 0 个人数据；`tsc -b` 0 错误；Vitest 25 套件 225/225 通过；Web 与 Android 双模式构建成功。
-- 当前结论：所有检查逐项通过，v1.0.0 代码与 Android APK 已在 GitHub 公开交付。
+  1. **正文键盘编辑与高亮重映射**：`ReadingStore` 新增原子事务 `updateArticleContent`，编辑后自动递增 `contentVersion` 并重映射未改动高亮的新位置，被改动文本的高亮保留批注并标记失效；导入页支持“键盘直接输入”及预览区直接编辑；阅读页新增“编辑正文”模式与 `Ctrl/Cmd+S` 保存。
+  2. **OpenCode Go/Zen 可用性修复**：更新官方 Base URL（`https://opencode.ai/inference/go/openai/v1` 与 `https://opencode.ai/inference/openai/v1`）并自动迁移旧版 `/zen/go/v1` 路径；默认切换为非区域受限的 `glm-5.3-flash`；自动生成并持久化稳定 `x-opencode-session` 请求头与客户端 `User-Agent`；自动去除 `opencode-go/` 模型前缀；移除 `testConnection()` 的 `max_tokens: 8` 限制并保留 401/403 上游错误详情。
+  3. **平板系统选择菜单避让与高亮卡自动收起**：新增 Android `ReaderCapacitorWebView` 与 `SelectionMenuPlugin`，阅读模式下清空系统浮动 ActionMode 菜单同时保留选区手柄，编辑或聚焦输入框时立即恢复复制粘贴；手机/平板触控模式下高亮栏统一停靠底部居中；修复 `selectionchange` 与空白处点击在选区折叠后不关闭高亮选择卡的缺陷。
+  4. **界面交互与视觉精简**：合并设置页为单表单并支持填写密钥后一键“测试连接”自动保存；去除各页面冗余 `.eyebrow`、长段小字免责说明与多层高亮卡片微控件；更新全部 6 张预览截图。
+  5. **质量保证**：`check:secrets`（含 `--include-dist`）0 命中；APK 455 文件全量扫描 0 密钥 0 个人数据；`tsc -b` 0 错误；Vitest 27 套件 232/232 通过；Playwright 22 通过 / 2 跳过 / 0 失败；Web 与 Android 构建及 APK 签名验证通过。
+- 当前结论：所有自动化检查与 APK 安全/签名校验逐项通过，v1.1.0 代码与 APK 已交付至 GitHub。
+
+## 0.0 2026-12-30 v1.1.0 正文键盘编辑、OpenCode 修复、平板高亮交互修复与 UI 精简 (v1.1.0)
+
+- 核心变更：
+  1. **支持键盘修改文章内容**：`NewArticlePage` 支持“键盘直接输入”及清洗预览区直接编辑；`ArticleReaderPage` 与 `HighlightedArticle` 新增“编辑正文”模式（支持 `Ctrl/Cmd+S` 保存与粘贴 HTML 清洗）；新增 `buildReanchoredHighlights` 与 `DexieReadingStore.updateArticleContent` 原子事务，自动重映射未改动高亮的新坐标并保留已改动高亮的批注。
+  2. **修复 OpenCode Go/Zen 不可用问题**：将预设地址更新为官方 `https://opencode.ai/inference/go/openai/v1` 与 `https://opencode.ai/inference/openai/v1` 并自动迁移旧地址；自动附带本机持久化的 `x-opencode-session` 请求头与 `article-reading/1.1` User-Agent；自动去除 `opencode-go/` 模型前缀；移除 `testConnection` 的 `max_tokens: 8` 截断以兼容推理模型；保留 401/403 上游错误详情；设置页合并为单表单一键保存与测试。
+  3. **解决平板系统复制菜单遮挡与高亮选择卡不消失**：新增 Android `ReaderCapacitorWebView`、`SelectionMenuPlugin` 与覆盖布局 `capacitor_bridge_layout_main.xml`，在只读阅读模式下隐藏系统浮动复制/分享菜单且保留选区拖拽手柄，聚焦输入框/编辑正文时自动恢复；触控模式下高亮工具栏停靠底部居中；修复 `selectionchange`、点击文章空白区及选区折叠时未关闭“创建高亮”工具栏的问题。
+  4. **全局 UI 减负**：精简阅读器高亮卡片、文章库卡片、导入页、设置页、数据页、复习页与打卡日历中的冗杂小字与冗余装饰元素；升级版本至 `1.1.0`（`versionCode 5`），重新编译并通过签名与 0 密钥校验，推送至 GitHub 并发布 Release `v1.1.0`。
 
 ## 0.0 2026-12-27 v1.0.0 Android APK 编译发布、双端配置指引与主页视觉展示 (v1.0.0)
 

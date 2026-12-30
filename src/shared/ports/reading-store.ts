@@ -1,6 +1,7 @@
 import type {
   AppSetting,
   Article,
+  ArticleContentUpdateInput,
   ArticleMetadataInput,
   BackupFile,
   CheckInRecord,
@@ -18,6 +19,10 @@ export interface ReadingStore {
   updateArticleMetadata(
     id: string,
     metadata: ArticleMetadataInput,
+  ): Promise<Article>;
+  updateArticleContent(
+    id: string,
+    content: ArticleContentUpdateInput,
   ): Promise<Article>;
   deleteArticle(id: string): Promise<void>;
 

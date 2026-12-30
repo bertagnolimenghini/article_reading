@@ -11,6 +11,7 @@ import type {
 import {
   aiConfigStore as defaultAiConfigStore,
   getAiProviderPreset,
+  getOrCreateOpenCodeSessionId,
   resolveChatCompletionsUrl,
 } from "../security/ai-config-store";
 
@@ -80,6 +81,30 @@ function parseCorrectedParagraphs(content: string): string[] {
   return paragraphs as string[];
 }
 
+function isOpenCodeHost(targetUrl: string): boolean {
+  try {
+    return new URL(targetUrl).hostname.toLowerCase() === "opencode.ai";
+  } catch {
+    return false;
+  }
+}
+
+function hasHeaderCaseInsensitive(
+  headers: Record<string, string>,
+  headerName: string,
+): boolean {
+  const lower = headerName.toLowerCase();
+  return Object.keys(headers).some((key) => key.toLowerCase() === lower);
+}
+
+function normalizeModelForProvider(model: string, openCodeTarget: boolean): string {
+  const trimmed = model.trim();
+  if (openCodeTarget) {
+    return trimmed.replace(/^opencode(?:-go)?\//iu, "");
+  }
+  return trimmed;
+}
+
 function resolveRequestUrlForWeb(targetUrl: string): string {
   try {
     const parsed = new URL(targetUrl);
@@ -142,15 +167,21 @@ export class DeepSeekTranslator implements Translator, TranscriptCorrector {
     const config = this.configStore.getConfig();
     const providerName = getAiProviderPreset(config.providerId).name;
     const targetUrl = resolveChatCompletionsUrl(config.baseUrl);
+    const openCodeTarget = isOpenCodeHost(targetUrl);
+    const resolvedModel = normalizeModelForProvider(config.model, openCodeTarget);
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
       ...config.extraHeaders,
     };
 
+    if (openCodeTarget && !hasHeaderCaseInsensitive(headers, "x-opencode-session")) {
+      headers["x-opencode-session"] = getOrCreateOpenCodeSessionId();
+    }
+
     const sendRequest = async (useJsonFormat: boolean) => {
       const payload: Record<string, unknown> = {
-        model: config.model,
+        model: resolvedModel,
         messages,
       };
       if (useJsonFormat) {
@@ -161,10 +192,14 @@ export class DeepSeekTranslator implements Translator, TranscriptCorrector {
       }
 
       if (Capacitor.isNativePlatform()) {
+        const nativeHeaders =
+          openCodeTarget && !hasHeaderCaseInsensitive(headers, "user-agent")
+            ? { ...headers, "User-Agent": "article-reading/1.1" }
+            : headers;
         try {
           const nativeResponse = await CapacitorHttp.post({
             url: targetUrl,
-            headers,
+            headers: nativeHeaders,
             data: payload,
             responseType: "json",
             connectTimeout: 20_000,
@@ -220,10 +255,14 @@ export class DeepSeekTranslator implements Translator, TranscriptCorrector {
     }
 
     if (!result.ok) {
-      if (result.status === 401 || result.status === 403) {
-        throw new Error(`${providerName} API 密钥无效或无权限，请检查配置。`);
-      }
       const detail = extractUpstreamErrorDetail(result.data);
+      if (result.status === 401 || result.status === 403) {
+        throw new Error(
+          detail
+            ? `${providerName} API 密钥无效或无权限：${detail}`
+            : `${providerName} API 密钥无效或无权限，请检查配置。`,
+        );
+      }
       throw new Error(
         detail
           ? `请求 ${providerName} API 失败（状态码 ${result.status}）：${detail}`
@@ -231,11 +270,20 @@ export class DeepSeekTranslator implements Translator, TranscriptCorrector {
       );
     }
 
-    if (typeof result.data !== "object" || result.data === null) {
+    let responseData = result.data;
+    if (typeof responseData === "string") {
+      try {
+        responseData = JSON.parse(responseData) as unknown;
+      } catch {
+        responseData = null;
+      }
+    }
+
+    if (typeof responseData !== "object" || responseData === null) {
       throw new Error(`解析 ${providerName} API 响应失败。`);
     }
 
-    const parsed = result.data as OpenAiCompatibleResponse;
+    const parsed = responseData as OpenAiCompatibleResponse;
     const content = parsed.choices?.[0]?.message?.content;
     if (!content) {
       throw new Error(`${providerName} API 返回了空的结果。`);
@@ -244,15 +292,14 @@ export class DeepSeekTranslator implements Translator, TranscriptCorrector {
     return {
       content: content.trim(),
       providerName,
-      model: config.model,
+      model: resolvedModel,
     };
   }
 
   async testConnection(): Promise<AiConnectionTestResult> {
-    const { content, providerName, model } = await this.postChatCompletion(
-      [{ role: "user", content: "Reply with OK only." }],
-      { maxTokens: 8 },
-    );
+    const { content, providerName, model } = await this.postChatCompletion([
+      { role: "user", content: "Reply with OK only." },
+    ]);
     return {
       providerName,
       model,

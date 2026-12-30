@@ -277,9 +277,19 @@ export function NewArticlePage() {
     }
   }
 
+  function handleStartManualTyping() {
+    setError(null);
+    setTranscriptResult(null);
+    setImported({
+      contentJson: { type: "doc", content: [{ type: "paragraph" }] },
+      plainText: "",
+      sanitizedHtml: "",
+    });
+  }
+
   async function handleSave() {
-    if (!imported) {
-      setError("请先粘贴文章正文。");
+    if (!imported || !imported.plainText.trim()) {
+      setError("请先粘贴或输入文章正文。");
       return;
     }
 
@@ -343,9 +353,8 @@ export function NewArticlePage() {
     <section>
       <header className="page-heading">
         <div>
-          <p className="eyebrow">新文章</p>
-          <h1>粘贴一篇文章</h1>
-          <p>保留阅读需要的基础排版与图片，网页脚本和复杂样式会自动移除；也可以输入 TED、YouTube 或 Vimeo 视频链接，自动抓取并整理文稿。</p>
+          <h1>新建文章</h1>
+          <p>粘贴网页正文、直接键盘输入，或输入 TED / YouTube / Vimeo 链接导入。</p>
         </div>
       </header>
 
@@ -373,7 +382,7 @@ export function NewArticlePage() {
                 id="video-url"
                 inputMode="url"
                 onChange={(event) => setVideoUrl(event.target.value)}
-                placeholder="https://www.youtube.com/watch?v=… 或 TED / Vimeo 链接"
+                placeholder="YouTube / TED / Vimeo 链接"
                 type="url"
                 value={videoUrl}
               />
@@ -385,10 +394,7 @@ export function NewArticlePage() {
                 onChange={(event) => setUseAiCorrection(event.target.checked)}
                 type="checkbox"
               />
-              <span>
-                AI 校对识别错误的单词
-                <small>仅发送文稿文字至 DeepSeek；不勾选时只做本地整理</small>
-              </span>
+              <span>AI 校对识别错误的单词</span>
             </label>
             <button
               className="button button--secondary"
@@ -447,6 +453,7 @@ export function NewArticlePage() {
               ) : null}
             </div>
           ) : null}
+
           <div className="field">
             <label htmlFor="article-title">文章标题</label>
             <input
@@ -454,20 +461,39 @@ export function NewArticlePage() {
               id="article-title"
               maxLength={160}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="输入或确认文章标题"
+              placeholder="输入文章标题"
               value={title}
             />
           </div>
 
-          <div className="field">
-            <label htmlFor="article-date">文章日期（可选）</label>
-            <input
-              className="input"
-              id="article-date"
-              onChange={(event) => setArticleDate(event.target.value)}
-              type="date"
-              value={articleDate}
-            />
+          <div className={styles.metaRow}>
+            <div className="field">
+              <label htmlFor="article-date">文章日期（可选）</label>
+              <input
+                className="input"
+                id="article-date"
+                onChange={(event) => setArticleDate(event.target.value)}
+                type="date"
+                value={articleDate}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="article-language">文章语言</label>
+              <select
+                className="select"
+                id="article-language"
+                onChange={(event) =>
+                  setLanguage(event.target.value as ArticleLanguage)
+                }
+                value={language}
+              >
+                <option value="zh">中文</option>
+                <option value="en">英文</option>
+                <option value="mixed">中英混合</option>
+                <option value="unknown">未知</option>
+              </select>
+            </div>
           </div>
 
           <div className="field">
@@ -482,35 +508,9 @@ export function NewArticlePage() {
             />
           </div>
 
-          <div className="field">
-            <label htmlFor="article-language">文章语言</label>
-            <select
-              className="select"
-              id="article-language"
-              onChange={(event) =>
-                setLanguage(event.target.value as ArticleLanguage)
-              }
-              value={language}
-            >
-              <option value="zh">中文</option>
-              <option value="en">英文</option>
-              <option value="mixed">中英混合</option>
-              <option value="unknown">未知</option>
-            </select>
-          </div>
-
-          <div className={styles.importHint}>
-            <strong>{imported ? "已读取正文" : "等待粘贴"}</strong>
-            <span>
-              {imported
-                ? `${imported.plainText.length.toLocaleString("zh-CN")} 字符 · 约 ${wordCount.toLocaleString("zh-CN")} 个空格分词`
-                : "在右侧区域按 Ctrl + V"}
-            </span>
-          </div>
-
           <button
             className="button button--primary"
-            disabled={!imported || saving}
+            disabled={!imported || !imported.plainText.trim() || saving}
             onClick={() => {
               void handleSave();
             }}
@@ -534,20 +534,29 @@ export function NewArticlePage() {
                 tabIndex={0}
               />
               <div aria-hidden="true" className={styles.pastePrompt}>
-                <span className={styles.pasteGlyph}>Aa</span>
-                <strong>点击这里，然后粘贴文章或图片</strong>
-                <p>
-                  支持从网页复制的中文或英文正文，支持直接粘贴图片或截图。保存后正文会锁定，避免高亮位置失效。
-                </p>
-                <span>
-                  电脑按 <kbd>Ctrl</kbd> + <kbd>V</kbd>；手机可长按“粘贴”或从剪贴板历史选择
-                </span>
+                <strong>点击此处粘贴文章或图片</strong>
+                <p>支持直接粘贴网页正文、纯文本或截图</p>
               </div>
+              <button
+                className={`button button--secondary ${styles.manualTypeBtn}`}
+                onClick={handleStartManualTyping}
+                type="button"
+              >
+                键盘直接输入
+              </button>
             </div>
           ) : (
             <div className={styles.previewWrap} key="article-preview">
               <div className={styles.previewHeader}>
-                <span>清洗后的文章预览</span>
+                <div className={styles.previewHeaderMeta}>
+                  <span>清洗后的文章预览</span>
+                  {imported.plainText.trim() ? (
+                    <span className={styles.previewCount}>
+                      {imported.plainText.length.toLocaleString("zh-CN")} 字 · 约{" "}
+                      {wordCount.toLocaleString("zh-CN")} 词
+                    </span>
+                  ) : null}
+                </div>
                 <button
                   className="button button--ghost"
                   onClick={() => {
@@ -562,7 +571,28 @@ export function NewArticlePage() {
                 </button>
               </div>
               <div className={styles.previewBody}>
-                <ArticlePreview content={imported.contentJson} />
+                <ArticlePreview
+                  content={imported.contentJson}
+                  editable
+                  onChange={(nextJson, nextPlainText) => {
+                    setImported((current) =>
+                      current
+                        ? {
+                            ...current,
+                            contentJson: nextJson,
+                            plainText: nextPlainText,
+                          }
+                        : {
+                            contentJson: nextJson,
+                            plainText: nextPlainText,
+                            sanitizedHtml: "",
+                          },
+                    );
+                    if (nextPlainText.trim() && language === "unknown") {
+                      setLanguage(detectArticleLanguage(nextPlainText));
+                    }
+                  }}
+                />
               </div>
             </div>
           )}
